@@ -1,0 +1,294 @@
+/* Pauls Lernspiele – ein Stylesheet für alles. */
+
+:root {
+  --creme: #fff6e0;
+  --tinte: #3a2e39;
+  --weiss: #fffdf8;
+  --gruen: #3fbf7f;
+  --gelb: #ffcf3f;
+  --schatten: rgba(58, 46, 57, 0.18);
+  --rand: clamp(10px, 2.2vmin, 24px);
+  --ziel: 88px; /* kleinste Tippfläche */
+  --bild: clamp(56px, 13vmin, 128px); /* Größe eines Emoji-Bildes im Spiel */
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: var(--creme);
+  color: var(--tinte);
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+body {
+  background-image: radial-gradient(rgba(255, 190, 80, 0.22) 2px, transparent 2.5px);
+  background-size: 28px 28px;
+}
+
+#buehne { height: 100dvh; }
+
+.ansicht {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rand);
+  padding:
+    max(var(--rand), env(safe-area-inset-top))
+    max(var(--rand), env(safe-area-inset-right))
+    max(var(--rand), env(safe-area-inset-bottom))
+    max(var(--rand), env(safe-area-inset-left));
+}
+
+.emoji {
+  display: inline-block;
+  line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+.emoji.schatten { filter: brightness(0) opacity(0.82); }
+
+button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; touch-action: none; }
+button:disabled { opacity: 0.3; }
+[hidden] { display: none !important; }
+
+/* ---------- Knöpfe ---------- */
+
+.knopf {
+  display: grid;
+  place-items: center;
+  min-width: var(--ziel);
+  min-height: var(--ziel);
+  border-radius: 28px;
+  background: var(--weiss);
+  box-shadow: 0 6px 0 var(--schatten);
+  transition: transform 80ms, box-shadow 80ms;
+}
+.knopf:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--schatten); }
+.knopf.rund { width: var(--ziel); height: var(--ziel); border-radius: 50%; font-size: 40px; }
+.knopf.gross { width: 132px; height: 132px; border-radius: 50%; font-size: 64px; }
+.knopf.gruen { background: #c9f2dc; }
+
+/* ---------- Start ---------- */
+
+.startkopf { display: flex; justify-content: space-between; align-items: center; }
+
+.sternezahl {
+  display: flex; align-items: center; gap: 12px;
+  min-height: var(--ziel); padding: 0 28px 0 20px;
+  border-radius: 999px; background: var(--weiss);
+  box-shadow: 0 6px 0 var(--schatten);
+  font-size: 44px;
+  transition: transform 3s linear;
+}
+.sternezahl.gehalten { transform: scale(0.92); }
+.sternezahl .zahl { font-variant-numeric: tabular-nums; }
+
+.albumknopf { width: 112px; height: var(--ziel); border-radius: 999px; font-size: 48px; }
+
+.kacheln {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: var(--rand);
+}
+@media (orientation: portrait) {
+  .kacheln { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
+}
+
+.knopf.kachel {
+  --farbe: #ffb347;
+  border-radius: 36px;
+  background: var(--farbe);
+  box-shadow: 0 10px 0 color-mix(in srgb, var(--farbe) 68%, #000), inset 0 4px 0 rgba(255, 255, 255, 0.35);
+  font-size: clamp(56px, 12vmin, 120px);
+}
+.knopf.kachel:active { transform: translateY(8px); box-shadow: 0 2px 0 color-mix(in srgb, var(--farbe) 68%, #000); }
+.knopf.kachel .emoji { filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.15)); }
+
+/* ---------- Runde ---------- */
+
+.rundenkopf { display: flex; justify-content: space-between; align-items: center; gap: var(--rand); }
+.rundenkopf.still .kopfrechts { visibility: hidden; }
+.kopfrechts { display: flex; gap: 14px; min-width: var(--ziel); justify-content: flex-end; }
+
+.rundensterne { display: flex; gap: clamp(4px, 1.4vmin, 14px); }
+.rundenstern { font-size: clamp(34px, 6vmin, 56px); filter: grayscale(1) opacity(0.25); transition: filter 250ms; }
+.rundenstern.voll { filter: none; }
+
+.flaeche {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 40px;
+  background: color-mix(in srgb, var(--spielfarbe, #ffb347) 16%, var(--weiss));
+  border: 6px solid color-mix(in srgb, var(--spielfarbe, #ffb347) 45%, var(--weiss));
+  padding: var(--rand);
+}
+.flaeche.geschafft { pointer-events: none; }
+
+/* ---------- Karten (Antipp-Spiele) ---------- */
+
+.kartenreihe { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--rand); width: 100%; max-width: 1100px; }
+@media (orientation: portrait) { .kartenreihe { grid-template-columns: repeat(2, 1fr); max-width: 640px; } }
+
+.karte, .feld {
+  display: grid; place-items: center;
+  aspect-ratio: 1;
+  border-radius: 30px;
+  background: var(--weiss);
+  box-shadow: 0 7px 0 var(--schatten);
+  font-size: var(--bild);
+  transition: transform 80ms, box-shadow 80ms;
+}
+button.karte:active, button.feld:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--schatten); }
+.gefunden { outline: 8px solid var(--gruen); outline-offset: -4px; }
+
+.zweitafeln { display: flex; gap: calc(var(--rand) * 2); align-items: center; justify-content: center; width: 100%; }
+@media (orientation: portrait) { .zweitafeln { flex-direction: column; } }
+.tafel {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  padding: 14px; border-radius: 32px; background: rgba(255, 255, 255, 0.6);
+  width: min(44vw, 62vh);
+}
+@media (orientation: portrait) { .tafel { width: min(72vw, 36vh); } }
+.tafel .feld { font-size: clamp(36px, 8vmin, 84px); border-radius: 20px; box-shadow: 0 4px 0 var(--schatten); }
+.tafel div.feld { box-shadow: none; background: rgba(255, 255, 255, 0.85); }
+
+/* ---------- Zahlknopf ---------- */
+
+.zahlknopf { flex-direction: column; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 120px; min-height: 120px; padding: 12px 18px; }
+.zahlknopf .ziffer { font-size: 64px; line-height: 1; }
+.zahlknopf .punkte { display: grid; grid-template-columns: repeat(5, 12px); gap: 5px; min-height: 29px; align-content: start; }
+.zahlknopf .punkte i { width: 12px; height: 12px; border-radius: 50%; background: var(--tinte); }
+
+/* ---------- Formen ---------- */
+
+svg.form { width: 1em; height: 1em; display: block; }
+
+/* ---------- Sortieren ---------- */
+
+.sortierfeld { display: flex; flex-direction: column; justify-content: space-between; gap: var(--rand); width: 100%; height: 100%; }
+.dinge { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--rand); min-height: calc(var(--bild) + 40px); }
+.ding {
+  display: grid; place-items: center;
+  width: calc(var(--bild) + 36px); height: calc(var(--bild) + 36px);
+  border-radius: 30px; background: var(--weiss);
+  box-shadow: 0 7px 0 var(--schatten);
+  font-size: var(--bild);
+  touch-action: none;
+}
+.ding.gezogen { z-index: 50; box-shadow: 0 18px 24px var(--schatten); scale: 1.08; }
+.ding.gleitet { transition: translate 260ms cubic-bezier(.3, 1.4, .5, 1); }
+.ding.abgelegt { width: auto; height: auto; padding: 6px; font-size: calc(var(--bild) * 0.5); box-shadow: none; background: none; pointer-events: none; }
+
+.koerbe { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--rand) * 2); }
+.korb {
+  display: flex; align-items: center; gap: 12px;
+  min-height: clamp(130px, 26vmin, 240px);
+  padding: 14px 20px;
+  border-radius: 36px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 6px dashed color-mix(in srgb, var(--spielfarbe, #ffb347) 70%, #000);
+}
+.korb.nah { background: #fff; border-style: solid; }
+.korbsymbol { font-size: clamp(60px, 13vmin, 120px); flex: none; }
+.korbinhalt { display: flex; flex-wrap: wrap; align-content: center; gap: 2px; }
+
+/* ---------- Rundenende ---------- */
+
+.rundenende { flex-direction: column; gap: clamp(12px, 3vmin, 32px); }
+.endsterne { font-size: clamp(36px, 7vmin, 64px); letter-spacing: 6px; }
+.stickerrahmen {
+  display: grid; place-items: center;
+  width: clamp(190px, 38vmin, 320px); aspect-ratio: 1;
+  border-radius: 50%; background: var(--weiss);
+  border: 8px dashed var(--gelb);
+  animation: auftauchen 700ms cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.neuersticker { font-size: clamp(110px, 24vmin, 200px); line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.pokal { font-size: 72px; animation: auftauchen 700ms 400ms cubic-bezier(.2, 1.6, .4, 1) both; }
+.endknoepfe { display: flex; gap: 40px; }
+
+/* ---------- Album ---------- */
+
+.albumtitel { display: flex; align-items: center; gap: 12px; font-size: 44px; }
+.albumraster {
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(6, 1fr);
+  gap: clamp(4px, 1vmin, 12px);
+  padding: var(--rand);
+  border-radius: 40px; background: var(--weiss);
+  border: 6px solid var(--gelb);
+}
+@media (orientation: portrait) { .albumraster { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(10, 1fr); } }
+.sticker {
+  display: grid; place-items: center;
+  font-size: clamp(30px, 7vmin, 72px); line-height: 1;
+  border-radius: 18px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+.sticker.fehlt { filter: grayscale(1) opacity(0.13); border: 3px dashed rgba(58, 46, 57, 0.12); }
+.sticker.neu { animation: huepfen 600ms 300ms 2; }
+
+/* ---------- Bewegungen ---------- */
+
+.wackelt { animation: wackeln 450ms; }
+.blinkt { animation: blinken 800ms 3; }
+.huepft { animation: huepfen 550ms; }
+
+@keyframes wackeln {
+  0%, 100% { translate: 0; }
+  20% { translate: -12px; } 40% { translate: 11px; } 60% { translate: -8px; } 80% { translate: 6px; }
+}
+@keyframes blinken {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 207, 63, 0); scale: 1; }
+  50% { box-shadow: 0 0 0 16px rgba(255, 207, 63, 0.85); scale: 1.07; }
+}
+@keyframes huepfen {
+  0%, 100% { translate: 0 0; scale: 1; }
+  40% { translate: 0 -22%; scale: 1.15; }
+  70% { translate: 0 4%; scale: 0.96; }
+}
+@keyframes auftauchen { from { scale: 0; rotate: -25deg; } to { scale: 1; rotate: 0deg; } }
+
+.konfetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 100; }
+.konfetti i {
+  position: absolute; top: -24px; width: 14px; height: 22px; border-radius: 4px;
+  animation: fallen linear both;
+}
+@keyframes fallen {
+  to { transform: translate(var(--drift), 108vh) rotate(var(--dreh)); }
+}
+
+.zeigehand {
+  position: fixed; z-index: 90; pointer-events: none;
+  font-size: 72px; line-height: 1; margin: 10px 0 0 -20px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.3));
+}
+.zeigehand.tippen { animation: handtippen 1.1s infinite; }
+.zeigehand.ziehen { animation: handziehen 2.2s infinite; }
+@keyframes handtippen { 0%, 100% { translate: 0 26px; } 50% { translate: 0 0; scale: 0.9; } }
+@keyframes handziehen {
+  0%, 15% { translate: 0 0; opacity: 1; }
+  75% { translate: var(--dx, 0) var(--dy, 0); opacity: 1; }
+  100% { translate: var(--dx, 0) var(--dy, 0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .konfetti { display: none; }
+  .zeigehand { animation: none; }
+}
