@@ -91,6 +91,8 @@ button:disabled { opacity: 0.3; }
 .sternezahl.gehalten { transform: scale(0.92); }
 .sternezahl .zahl { font-variant-numeric: tabular-nums; }
 
+.schattenprobe { display: flex; gap: 6px; font-size: 40px; opacity: 0.9; }
+
 .albumknopf { width: 112px; height: var(--ziel); border-radius: 999px; font-size: 48px; }
 
 .kacheln {
@@ -192,7 +194,7 @@ svg.form { width: 1em; height: 1em; display: block; }
 }
 .ding.gezogen { z-index: 50; box-shadow: 0 18px 24px var(--schatten); scale: 1.08; }
 .ding.gleitet { transition: translate 260ms cubic-bezier(.3, 1.4, .5, 1); }
-.ding.abgelegt { width: auto; height: auto; padding: 6px; font-size: calc(var(--bild) * 0.5); box-shadow: none; background: none; pointer-events: none; }
+.ding.abgelegt { width: auto; height: auto; padding: 6px; font-size: calc(var(--bild) * 0.62); box-shadow: none; background: none; pointer-events: none; }
 
 .koerbe { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--rand) * 2); }
 .korb {

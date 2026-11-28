@@ -1,5 +1,5 @@
 // Startbildschirm: Sternezahl, Album und eine Kachel je Spiel.
-import { el, knopf } from '../kern/dom.js';
+import { el, knopf, bild } from '../kern/dom.js';
 import { SPIELE } from '../spiele/index.js';
 
 const HALTEDAUER = 3000;
@@ -24,7 +24,12 @@ export function zeigeStart(buehne, stand, { spiel, album, eltern }) {
   });
 
   buehne.replaceChildren(el('section', 'ansicht start', [
-    el('header', 'startkopf', [sterne, knopf('albumknopf', el('span', 'emoji', '📒'), album)]),
+    el('header', 'startkopf', [
+      sterne,
+      // PROBE fürs iPad (Bauplan Task 6): Sehen die Schatten gut aus? Wird in Task 7 entfernt.
+      el('div', 'schattenprobe', ['🐘', '🚜', '🦋'].flatMap(e => [bild(e), bild(e, { schatten: true })])),
+      knopf('albumknopf', el('span', 'emoji', '📒'), album),
+    ]),
     el('div', 'kacheln', kacheln),
   ]));
 }
