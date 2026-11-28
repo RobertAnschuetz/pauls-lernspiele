@@ -1,0 +1,106 @@
+// Sterne, Stufen und Sticker. Alle Funktionen geben einen neuen Stand zurück.
+
+export const STICKER_JE_SEITE = 60;
+const RUNDEN_BIS_AUFSTIEG = 3;
+const SCHWACHE_BIS_ABSTIEG = 2;
+
+export function leererStand() {
+  return {
+    version: 1,
+    sterne: 0,
+    album: { seiten: [[]] },
+    spiele: {},
+    einstellungen: { ton: true, vorlesen: true, punkte: true },
+  };
+}
+
+const begrenze = (n) => Math.min(3, Math.max(1, Math.round(Number(n)) || 1));
+const spielStand = (stand, id) => stand.spiele[id] ?? { stufe: 1, aufstieg: 0, schwach: 0 };
+
+export function stufeVon(stand, spielId) {
+  return spielStand(stand, spielId).stufe;
+}
+
+export function aufgabeGeloest(stand) {
+  return { ...stand, sterne: stand.sterne + 1 };
+}
+
+export function setzeStufe(stand, spielId, stufe) {
+  return { ...stand, spiele: { ...stand.spiele, [spielId]: { stufe: begrenze(stufe), aufstieg: 0, schwach: 0 } } };
+}
+
+export function setzeEinstellung(stand, name, wert) {
+  return { ...stand, einstellungen: { ...stand.einstellungen, [name]: wert } };
+}
+
+export function rundeBeendet(stand, spielId, ohneHilfe, zufall) {
+  let { stufe, aufstieg, schwach } = spielStand(stand, spielId);
+  let wechsel = 'gleich';
+
+  if (ohneHilfe >= 4) aufstieg += 1;
+  schwach = ohneHilfe <= 1 ? schwach + 1 : 0;
+
+  if (aufstieg >= RUNDEN_BIS_AUFSTIEG) {
+    aufstieg = 0;
+    if (stufe < 3) { stufe += 1; schwach = 0; wechsel = 'hoch'; }
+  } else if (schwach >= SCHWACHE_BIS_ABSTIEG) {
+    schwach = 0;
+    if (stufe > 1) { stufe -= 1; aufstieg = 0; wechsel = 'runter'; }
+  }
+
+  const seiten = stand.album.seiten.map(s => [...s]);
+  const letzte = seiten[seiten.length - 1];
+  const frei = [];
+  for (let i = 0; i < STICKER_JE_SEITE; i++) if (!letzte.includes(i)) frei.push(i);
+  const sticker = zufall.wahl(frei);
+  letzte.push(sticker);
+  const pokal = letzte.length === STICKER_JE_SEITE;
+  if (pokal) seiten.push([]);
+
+  return {
+    stand: {
+      ...stand,
+      album: { ...stand.album, seiten },
+      spiele: { ...stand.spiele, [spielId]: { stufe, aufstieg, schwach } },
+    },
+    sticker,
+    stufe: wechsel,
+    pokal,
+  };
+}
+
+// Macht aus beliebigen gespeicherten Daten einen gültigen Stand.
+export function ergaenzeStand(roh) {
+  const leer = leererStand();
+  if (!roh || typeof roh !== 'object' || Array.isArray(roh)) return leer;
+
+  const sterne = Number.isInteger(roh.sterne) && roh.sterne >= 0 ? roh.sterne : 0;
+
+  let seiten = Array.isArray(roh.album?.seiten)
+    ? roh.album.seiten.filter(Array.isArray).map(s =>
+        [...new Set(s.filter(i => Number.isInteger(i) && i >= 0 && i < STICKER_JE_SEITE))])
+    : [];
+  if (seiten.length === 0) seiten = [[]];
+  if (seiten[seiten.length - 1].length >= STICKER_JE_SEITE) seiten.push([]);
+
+  const spiele = {};
+  if (roh.spiele && typeof roh.spiele === 'object' && !Array.isArray(roh.spiele)) {
+    for (const [id, s] of Object.entries(roh.spiele)) {
+      if (!s || typeof s !== 'object') continue;
+      spiele[id] = {
+        stufe: begrenze(s.stufe),
+        aufstieg: Number.isInteger(s.aufstieg) ? Math.min(2, Math.max(0, s.aufstieg)) : 0,
+        schwach: Number.isInteger(s.schwach) ? Math.min(1, Math.max(0, s.schwach)) : 0,
+      };
+    }
+  }
+
+  const einstellungen = { ...leer.einstellungen };
+  if (roh.einstellungen && typeof roh.einstellungen === 'object') {
+    for (const name of Object.keys(einstellungen)) {
+      if (typeof roh.einstellungen[name] === 'boolean') einstellungen[name] = roh.einstellungen[name];
+    }
+  }
+
+  return { version: 1, sterne, album: { seiten }, spiele, einstellungen };
+}
