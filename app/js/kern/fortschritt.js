@@ -1,6 +1,7 @@
 // Sterne, Stufen und Sticker. Alle Funktionen geben einen neuen Stand zurück.
 
 export const STICKER_JE_SEITE = 60;
+export const HOECHSTE_STUFE = 5;
 const RUNDEN_BIS_AUFSTIEG = 3;
 const SCHWACHE_BIS_ABSTIEG = 2;
 
@@ -14,7 +15,7 @@ export function leererStand() {
   };
 }
 
-const begrenze = (n) => Math.min(3, Math.max(1, Math.round(Number(n)) || 1));
+const begrenze = (n) => Math.min(HOECHSTE_STUFE, Math.max(1, Math.round(Number(n)) || 1));
 const spielStand = (stand, id) => stand.spiele[id] ?? { stufe: 1, aufstieg: 0, schwach: 0 };
 
 export function stufeVon(stand, spielId) {
@@ -37,12 +38,14 @@ export function rundeBeendet(stand, spielId, ohneHilfe, zufall) {
   let { stufe, aufstieg, schwach } = spielStand(stand, spielId);
   let wechsel = 'gleich';
 
-  if (ohneHilfe >= 4) aufstieg += 1;
+  // Eine Runde ganz ohne Hilfe reicht zum Aufstieg, sonst drei Runden mit mindestens vier.
+  if (ohneHilfe >= 5) aufstieg = RUNDEN_BIS_AUFSTIEG;
+  else if (ohneHilfe >= 4) aufstieg += 1;
   schwach = ohneHilfe <= 1 ? schwach + 1 : 0;
 
   if (aufstieg >= RUNDEN_BIS_AUFSTIEG) {
     aufstieg = 0;
-    if (stufe < 3) { stufe += 1; schwach = 0; wechsel = 'hoch'; }
+    if (stufe < HOECHSTE_STUFE) { stufe += 1; schwach = 0; wechsel = 'hoch'; }
   } else if (schwach >= SCHWACHE_BIS_ABSTIEG) {
     schwach = 0;
     if (stufe > 1) { stufe -= 1; aufstieg = 0; wechsel = 'runter'; }

@@ -28,7 +28,7 @@ test('drei starke Runden heben die Stufe', () => {
 
 test('zwei starke Runden reichen nicht', () => {
   let s = leererStand(); const z = erzeugeZufall(1); let r;
-  for (let i = 0; i < 2; i++) { r = rundeBeendet(s, 'reihe', 5, z); s = r.stand; }
+  for (let i = 0; i < 2; i++) { r = rundeBeendet(s, 'reihe', 4, z); s = r.stand; }
   assert.equal(r.stufe, 'gleich');
   assert.equal(stufeVon(s, 'reihe'), 1);
 });
@@ -41,7 +41,7 @@ test('Runde mit drei ohne Hilfe zählt nicht für den Aufstieg', () => {
 
 test('starke Runden müssen nicht hintereinander liegen', () => {
   let s = leererStand(); const z = erzeugeZufall(1);
-  for (const n of [4, 3, 5, 2, 4]) s = rundeBeendet(s, 'reihe', n, z).stand;
+  for (const n of [4, 3, 4, 2, 4]) s = rundeBeendet(s, 'reihe', n, z).stand;
   assert.equal(stufeVon(s, 'reihe'), 2);
 });
 
@@ -59,10 +59,10 @@ test('eine mittlere Runde dazwischen setzt die schwachen zurück', () => {
   assert.equal(stufeVon(s, 'reihe'), 2);
 });
 
-test('Stufe bleibt zwischen 1 und 3', () => {
+test('Stufe bleibt zwischen 1 und 5', () => {
   let s = leererStand(); const z = erzeugeZufall(1);
   for (let i = 0; i < 10; i++) s = rundeBeendet(s, 'reihe', 5, z).stand;
-  assert.equal(stufeVon(s, 'reihe'), 3);
+  assert.equal(stufeVon(s, 'reihe'), 5);
   s = leererStand();
   for (let i = 0; i < 10; i++) s = rundeBeendet(s, 'reihe', 0, z).stand;
   assert.equal(stufeVon(s, 'reihe'), 1);
@@ -71,6 +71,7 @@ test('Stufe bleibt zwischen 1 und 3', () => {
 test('Stufen der Spiele sind unabhängig', () => {
   let s = leererStand(); const z = erzeugeZufall(1);
   for (let i = 0; i < 3; i++) s = rundeBeendet(s, 'reihe', 5, z).stand;
+  assert.equal(stufeVon(s, 'reihe'), 4);
   assert.equal(stufeVon(s, 'sudoku'), 1);
 });
 
@@ -92,12 +93,12 @@ test('60 Runden füllen die Seite ohne Doppelte, dann Pokal und neue Seite', () 
   assert.equal(r.pokal, false);
 });
 
-test('setzeStufe setzt die Zähler zurück und begrenzt auf 1 bis 3', () => {
+test('setzeStufe setzt die Zähler zurück und begrenzt auf 1 bis 5', () => {
   let s = leererStand(); const z = erzeugeZufall(1);
-  for (let i = 0; i < 2; i++) s = rundeBeendet(s, 'reihe', 5, z).stand;
+  for (let i = 0; i < 2; i++) s = rundeBeendet(s, 'reihe', 4, z).stand;
   s = setzeStufe(s, 'reihe', 2);
   assert.deepEqual(s.spiele.reihe, { stufe: 2, aufstieg: 0, schwach: 0 });
-  assert.equal(stufeVon(setzeStufe(s, 'reihe', 9), 'reihe'), 3);
+  assert.equal(stufeVon(setzeStufe(s, 'reihe', 9), 'reihe'), 5);
 });
 
 test('setzeEinstellung ändert genau einen Schalter', () => {
@@ -112,4 +113,17 @@ test('der alte Stand bleibt unverändert', () => {
   setzeStufe(s, 'reihe', 3);
   setzeEinstellung(s, 'punkte', false);
   assert.deepEqual(s, leererStand());
+});
+
+test('eine Runde ganz ohne Hilfe hebt die Stufe sofort', () => {
+  const r = rundeBeendet(leererStand(), 'reihe', 5, erzeugeZufall(1));
+  assert.equal(r.stufe, 'hoch');
+  assert.equal(stufeVon(r.stand, 'reihe'), 2);
+  assert.deepEqual(r.stand.spiele.reihe, { stufe: 2, aufstieg: 0, schwach: 0 });
+});
+
+test('auf Stufe 5 geht es nicht höher', () => {
+  const r = rundeBeendet(setzeStufe(leererStand(), 'reihe', 5), 'reihe', 5, erzeugeZufall(1));
+  assert.equal(r.stufe, 'gleich');
+  assert.equal(stufeVon(r.stand, 'reihe'), 5);
 });

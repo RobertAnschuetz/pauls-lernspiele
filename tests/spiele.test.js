@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SPIELE } from '../app/js/spiele/index.js';
 import { erzeugeZufall } from '../app/js/kern/zufall.js';
-import { EINSTELLUNGEN } from './hilfe.js';
+import { EINSTELLUNGEN, STUFEN } from './hilfe.js';
 
 test('es gibt Spiele', () => {
   assert.ok(SPIELE.length >= 1);
@@ -20,7 +20,7 @@ test('jedes Spiel: id eindeutig, symbol und farbe gesetzt, Funktionen vorhanden'
 });
 
 test('jedes Spiel: Aufgabe ist JSON-fest und hat eine Ansage', () => {
-  for (const s of SPIELE) for (const stufe of [1, 2, 3]) for (let start = 1; start <= 50; start++) {
+  for (const s of SPIELE) for (const stufe of STUFEN) for (let start = 1; start <= 50; start++) {
     const a = s.neueAufgabe(stufe, erzeugeZufall(start), EINSTELLUNGEN);
     assert.deepEqual(JSON.parse(JSON.stringify(a)), a, s.id);
     assert.equal(typeof a.ansage, 'string', s.id);
@@ -29,7 +29,7 @@ test('jedes Spiel: Aufgabe ist JSON-fest und hat eine Ansage', () => {
 });
 
 test('jedes Spiel: gleicher Startwert ergibt dieselbe Aufgabe', () => {
-  for (const s of SPIELE) for (const stufe of [1, 2, 3]) {
+  for (const s of SPIELE) for (const stufe of STUFEN) {
     assert.deepEqual(
       s.neueAufgabe(stufe, erzeugeZufall(42), EINSTELLUNGEN),
       s.neueAufgabe(stufe, erzeugeZufall(42), EINSTELLUNGEN), s.id);
@@ -37,7 +37,7 @@ test('jedes Spiel: gleicher Startwert ergibt dieselbe Aufgabe', () => {
 });
 
 test('jedes Spiel: verschiedene Startwerte ergeben verschiedene Aufgaben', () => {
-  for (const s of SPIELE) for (const stufe of [1, 2, 3]) {
+  for (const s of SPIELE) for (const stufe of STUFEN) {
     const menge = new Set();
     for (let start = 1; start <= 30; start++) menge.add(JSON.stringify(s.neueAufgabe(stufe, erzeugeZufall(start), EINSTELLUNGEN)));
     assert.ok(menge.size >= 5, `${s.id} Stufe ${stufe}: nur ${menge.size} verschiedene`);

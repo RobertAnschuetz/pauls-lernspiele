@@ -35,19 +35,24 @@ function merkmal(zufall, schwer) {
   return { art: 'merkmal', bilder, falsch, ansage: ANSAGE };
 }
 
-function unterschiede(zufall) {
-  const auswahl = zufall.stichprobe(ALLE, 12);
-  const links = auswahl.slice(0, 9), ersatz = auswahl.slice(9);
-  const abweichend = zufall.stichprobe([0, 1, 2, 3, 4, 5, 6, 7, 8], 3).sort((a, b) => a - b);
+const ZAHLWORT = { 3: 'drei', 4: 'vier', 5: 'fünf' };
+
+function unterschiede(zufall, seite, anzahl) {
+  const felder = seite * seite;
+  const auswahl = zufall.stichprobe(ALLE, felder + anzahl);
+  const links = auswahl.slice(0, felder), ersatz = auswahl.slice(felder);
+  const abweichend = zufall.stichprobe(links.map((_, i) => i), anzahl).sort((a, b) => a - b);
   const rechts = [...links];
   abweichend.forEach((stelle, i) => { rechts[stelle] = ersatz[i]; });
-  return { art: 'unterschiede', links, rechts, abweichend, ansage: 'Schau genau hin. Im rechten Bild sind drei Sachen anders. Tippe sie an.' };
+  return { art: 'unterschiede', seite, links, rechts, abweichend, ansage: `Schau genau hin. Im rechten Bild sind ${ZAHLWORT[anzahl]} Sachen anders. Tippe sie an.` };
 }
 
 function neueAufgabe(stufe, zufall) {
   if (stufe === 1) return gruppe(zufall, false);
   if (stufe === 2) return zufall.zahl() < 0.5 ? gruppe(zufall, true) : merkmal(zufall, false);
-  return zufall.zahl() < 0.5 ? merkmal(zufall, true) : unterschiede(zufall);
+  if (stufe === 3) return zufall.zahl() < 0.5 ? merkmal(zufall, true) : unterschiede(zufall, 3, 3);
+  if (stufe === 4) return zufall.zahl() < 0.4 ? merkmal(zufall, true) : unterschiede(zufall, 4, 4);
+  return unterschiede(zufall, 4, 5);
 }
 
 function zeigeReihe(aufgabe, flaeche, runde) {
@@ -70,7 +75,7 @@ function zeigeReihe(aufgabe, flaeche, runde) {
 function zeigeUnterschiede(aufgabe, flaeche, runde) {
   const offen = new Set(aufgabe.abweichend);
   const tafel = (emojis, antippbar) => {
-    const t = el('div', 'tafel');
+    const t = el('div', `tafel seite${aufgabe.seite}`);
     const felder = emojis.map((e, i) => {
       const f = el(antippbar ? 'button' : 'div', 'feld', bild(e));
       if (antippbar) {

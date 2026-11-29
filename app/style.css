@@ -294,3 +294,6 @@ svg.form { width: 1em; height: 1em; display: block; }
   .konfetti { display: none; }
   .zeigehand { animation: none; }
 }
+
+.tafel.seite4 { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tafel.seite4 .feld { font-size: clamp(30px, 6.2vmin, 64px); border-radius: 16px; }

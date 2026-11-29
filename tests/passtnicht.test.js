@@ -7,12 +7,15 @@ import { fuerAlle } from './hilfe.js';
 const hatMerkmal = (b) => Boolean(b.gespiegelt) || Boolean(b.gedreht) || Boolean(b.klein);
 
 test('jede Aufgabe hat genau eine eindeutige Lösung', () => {
-  fuerAlle(passtnicht, (a) => {
+  fuerAlle(passtnicht, (a, stufe) => {
     if (a.art === 'unterschiede') {
-      assert.equal(a.links.length, 9);
-      assert.equal(a.rechts.length, 9);
-      assert.equal(a.abweichend.length, 3);
-      assert.equal(new Set(a.abweichend).size, 3);
+      const felder = a.seite * a.seite;
+      assert.equal(a.seite, stufe >= 4 ? 4 : 3);
+      assert.equal(a.links.length, felder);
+      assert.equal(new Set(a.links).size, felder);
+      assert.equal(a.rechts.length, felder);
+      assert.equal(a.abweichend.length, [3, 3, 3, 4, 5][stufe - 1]);
+      assert.equal(new Set(a.abweichend).size, a.abweichend.length);
       a.links.forEach((e, i) => assert.equal(e !== a.rechts[i], a.abweichend.includes(i)));
       return;
     }
@@ -59,10 +62,13 @@ test('Stufe 2 nutzt nahe Gruppen oder Merkmale, keine Unterschiede-Bilder', () =
   assert.deepEqual([...arten].sort(), ['gruppe', 'merkmal']);
 });
 
-test('Stufe 3 liefert Merkmale und Unterschiede', () => {
-  const arten = new Set();
-  fuerAlle(passtnicht, (a, stufe) => { if (stufe === 3) arten.add(a.art); });
-  assert.deepEqual([...arten].sort(), ['merkmal', 'unterschiede']);
+test('Stufe 3 und 4 liefern Merkmale und Unterschiede, Stufe 5 nur Unterschiede', () => {
+  for (const s of [3, 4]) {
+    const arten = new Set();
+    fuerAlle(passtnicht, (a, stufe) => { if (stufe === s) arten.add(a.art); });
+    assert.deepEqual([...arten].sort(), ['merkmal', 'unterschiede']);
+  }
+  fuerAlle(passtnicht, (a, stufe) => { if (stufe === 5) assert.equal(a.art, 'unterschiede'); });
 });
 
 test('die falsche Stelle ist über viele Aufgaben verteilt', () => {

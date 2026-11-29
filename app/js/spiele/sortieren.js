@@ -4,7 +4,7 @@ import { el, bild } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
 import { macheZiehbar } from '../kern/ziehen.js';
 
-const ANZAHL = [4, 5, 6];
+const ANZAHL = [4, 5, 6, 7, 8];
 
 function neueAufgabe(stufe, zufall) {
   const thema = zufall.wahl(Object.keys(SORTIER_THEMEN));
