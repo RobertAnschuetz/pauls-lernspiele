@@ -297,3 +297,82 @@ svg.form { width: 1em; height: 1em; display: block; }
 
 .tafel.seite4 { grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .tafel.seite4 .feld { font-size: clamp(30px, 6.2vmin, 64px); border-radius: 16px; }
+
+/* ---------- Gemeinsame Anordnung: oben Aufgabe, unten Auswahl ---------- */
+
+.spalte { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: var(--rand); width: 100%; height: 100%; }
+.kartenzeile { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--rand); width: 100%; }
+.kartenzeile .karte { width: clamp(96px, 17vmin, 170px); font-size: clamp(54px, 11vmin, 110px); }
+.kartenzeile.n6 .karte { width: clamp(88px, 14vmin, 150px); font-size: clamp(48px, 9vmin, 96px); }
+@media (orientation: portrait) { .kartenzeile.n6 { max-width: 560px; } }
+
+.vorbild {
+  display: grid; place-items: center;
+  width: clamp(150px, 30vmin, 260px); aspect-ratio: 1;
+  border-radius: 50%; background: var(--weiss);
+  border: 8px solid color-mix(in srgb, var(--spielfarbe) 60%, #fff);
+  font-size: clamp(90px, 19vmin, 170px);
+}
+
+/* ---------- Reihe ---------- */
+
+.formenreihe {
+  display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.2vmin, 14px);
+  padding: 18px; border-radius: 32px; background: rgba(255, 255, 255, 0.7); max-width: 100%;
+  font-size: clamp(44px, 9.5vw, 104px);
+}
+.formenreihe.n8 { font-size: clamp(40px, 8.6vw, 96px); }
+.formenreihe.n9 { font-size: clamp(36px, 7.6vw, 88px); }
+.reihenteil { display: block; width: 1em; height: 1em; flex: none; }
+.reihenteil.luecke { border: 5px dashed rgba(58, 46, 57, 0.45); border-radius: 18px; background: #fff; animation: pochen 1.6s infinite; }
+.formkarte { font-size: clamp(64px, 13vmin, 120px) !important; padding: 14px; }
+@keyframes pochen { 50% { background: #fff3c4; } }
+
+/* ---------- Sudoku ---------- */
+
+.sudokufeld { display: flex; align-items: center; justify-content: center; gap: calc(var(--rand) * 2); width: 100%; height: 100%; }
+@media (orientation: portrait) { .sudokufeld { flex-direction: column; } }
+.sudokugitter {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  width: min(62vh, 56vw); aspect-ratio: 1;
+  background: var(--weiss); border: 6px solid var(--tinte); border-radius: 22px; overflow: hidden;
+}
+@media (orientation: portrait) { .sudokugitter { width: min(80vw, 52vh); } }
+.sudokugitter.g6 { grid-template-columns: repeat(6, 1fr); }
+.zelle {
+  display: grid; place-items: center; aspect-ratio: 1; min-width: 0;
+  border-right: 2px solid rgba(58, 46, 57, 0.2); border-bottom: 2px solid rgba(58, 46, 57, 0.2);
+  font-size: clamp(40px, 9vmin, 92px); border-radius: 0;
+}
+.g6 .zelle { font-size: clamp(28px, 6vmin, 60px); }
+.zelle.blockrechts { border-right: 5px solid var(--tinte); }
+.zelle.blockunten { border-bottom: 5px solid var(--tinte); }
+.zelle.leer { background: #fff7d6; }
+.zelle.gewaehlt { background: var(--gelb); box-shadow: inset 0 0 0 6px #f2a100; }
+.zelle.gesetzt { background: #dff6e9; }
+.symbolleiste { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--rand); }
+.symbolleiste.g6 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (orientation: portrait) { .symbolleiste { grid-template-columns: repeat(4, 1fr); } .symbolleiste.g6 { grid-template-columns: repeat(6, 1fr); } }
+.symbolknopf { width: clamp(92px, 15vmin, 140px); font-size: clamp(50px, 9vmin, 88px); }
+.g6 .symbolknopf { width: clamp(88px, 12vmin, 116px); font-size: clamp(44px, 7vmin, 70px); }
+
+/* ---------- Zählen ---------- */
+
+.menge { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: clamp(6px, 1.6vmin, 18px); max-width: 860px; }
+.zaehlding { position: relative; font-size: clamp(40px, 8.4vmin, 84px); padding: 4px; touch-action: none; }
+.zaehlding.gezaehlt .emoji { opacity: 0.45; }
+.zaehlding.gezaehlt::after {
+  content: attr(data-nr); position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 0.62em; color: var(--tinte); text-shadow: 0 0 6px #fff, 0 0 6px #fff;
+}
+.zaehlding.weg .emoji { opacity: 0.3; filter: grayscale(1); }
+.zaehlding.weg::after { content: "✕"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.9em; color: #d65a5a; }
+.zahlenzeile { display: flex; gap: calc(var(--rand) * 2); }
+.rechnung { display: flex; align-items: center; justify-content: center; gap: var(--rand); }
+.rechnung .menge { max-width: 380px; padding: 14px; border-radius: 28px; background: rgba(255, 255, 255, 0.7); }
+.rechnung .zaehlding { font-size: clamp(34px, 6.4vmin, 64px); }
+.rechenzeichen { font-size: clamp(60px, 12vmin, 110px); line-height: 1; }
+.mehrfeld { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--rand) * 2); width: 100%; height: 100%; }
+@media (orientation: portrait) { .mehrfeld { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+.mehrseite { display: grid; place-items: center; border-radius: 36px; background: var(--weiss); box-shadow: 0 7px 0 var(--schatten); padding: 16px; }
+.mehrseite .zaehlding { font-size: clamp(30px, 5.6vmin, 60px); }
