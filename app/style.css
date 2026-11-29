@@ -19,7 +19,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -35,6 +35,9 @@ body {
 }
 
 #buehne { height: 100dvh; }
+
+/* Im Spiel bewegt ein Finger nie die Seite; nur die Elternecke darf rollen. */
+.ansicht:not(.eltern), .ansicht:not(.eltern) * { touch-action: none; }
 
 .ansicht {
   height: 100%;
@@ -90,8 +93,6 @@ button:disabled { opacity: 0.3; }
 }
 .sternezahl.gehalten { transform: scale(0.92); }
 .sternezahl .zahl { font-variant-numeric: tabular-nums; }
-
-.schattenprobe { display: flex; gap: 6px; font-size: 40px; opacity: 0.9; }
 
 .albumknopf { width: 112px; height: var(--ziel); border-radius: 999px; font-size: 48px; }
 
@@ -433,3 +434,56 @@ svg.labyrinth { height: 100%; max-width: 100%; aspect-ratio: 1; touch-action: no
 }
 .ordnen .ding, .ordnen .platz { border-radius: 22px; }
 .ordnen.n6 .ding, .ordnen.n6 .platz, .ordnen.n7 .ding, .ordnen.n7 .platz { width: calc(var(--bild) + 18px); height: calc(var(--bild) + 18px); }
+
+/* ---------- Formen ---------- */
+
+.formfeld { display: flex; align-items: center; justify-content: center; gap: calc(var(--rand) * 2); width: 100%; height: 100%; }
+@media (orientation: portrait) { .formfeld { flex-direction: column; } }
+.lochfeld { width: min(58vh, 44vw); aspect-ratio: 1; flex: none; }
+@media (orientation: portrait) { .lochfeld { width: min(70vw, 40vh); } }
+.lochbild { width: 100%; height: 100%; display: block; filter: drop-shadow(0 7px 0 var(--schatten)); }
+.teilauswahl { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--rand); }
+.teilauswahl.n3 { grid-template-columns: 1fr; }
+@media (orientation: portrait) { .teilauswahl, .teilauswahl.n3 { grid-template-columns: repeat(3, 1fr); } }
+.teilkarte { width: clamp(100px, 19vmin, 180px); padding: 0; }
+.teilbild { display: block; transition: transform 300ms; }
+.formstapel { position: relative; width: min(52vh, 40vw); aspect-ratio: 1; flex: none; border-radius: 36px; background: var(--weiss); }
+@media (orientation: portrait) { .formstapel { width: min(64vw, 36vh); } }
+.stapelform { position: absolute; inset: 22%; opacity: 0.82; }
+.stapelform svg.form { width: 100%; height: 100%; }
+.formkarte svg.form { width: 1em; height: 1em; }
+.teilauswahl .formkarte { width: clamp(96px, 16vmin, 150px); font-size: clamp(60px, 11vmin, 104px) !important; padding: 10px; }
+
+/* ---------- Farben ---------- */
+
+.topf {
+  --farbe: #fff;
+  display: block; width: 1em; height: 0.92em; flex: none;
+  font-size: clamp(74px, 15vmin, 140px);
+  background: var(--farbe);
+  border: 0.06em solid rgba(58, 46, 57, 0.75);
+  border-top-width: 0.1em;
+  border-radius: 0.08em 0.08em 0.3em 0.3em;
+  box-shadow: inset 0 0.12em 0 rgba(255, 255, 255, 0.45), inset 0 -0.1em 0 rgba(0, 0, 0, 0.12);
+}
+.topf.klein { font-size: clamp(54px, 10vmin, 96px); }
+.topf.gross { font-size: clamp(96px, 20vmin, 180px); }
+.topf.leer { background: repeating-linear-gradient(45deg, #fff, #fff 10px, #f0e8d8 10px, #f0e8d8 20px); border-style: dashed; }
+.topfkarte { aspect-ratio: auto; padding: 18px; width: auto !important; }
+.paartopf { display: flex; align-items: center; gap: 8px; aspect-ratio: auto; padding: 14px 18px; width: auto !important; }
+.paartopf .rechenzeichen, .rechnung .rechenzeichen { font-size: clamp(40px, 8vmin, 80px); }
+
+/* ---------- Elternecke ---------- */
+
+.rollbar { overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.elterninhalt { flex: 1; min-height: 0; padding: var(--rand) calc(var(--rand) * 1.5); border-radius: 32px; background: var(--weiss); font-weight: 600; }
+.elterntitel { font-size: 24px; margin: 22px 0 10px; }
+.elterntitel:first-child { margin-top: 0; }
+.elternhinweis { font-size: 17px; font-weight: 500; margin: 0 0 12px; max-width: 60ch; opacity: 0.8; }
+.elternzeile { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 2px solid rgba(58, 46, 57, 0.08); }
+.elterntext { font-size: 20px; }
+.stufenwahl { display: flex; gap: 8px; }
+.knopf.schalter, .knopf.stufenknopf { min-width: 64px; min-height: 52px; padding: 0 18px; border-radius: 16px; font-size: 19px; background: #efe7d6; box-shadow: 0 4px 0 var(--schatten); }
+.knopf.stufenknopf { min-width: 52px; padding: 0; }
+.knopf.schalter.an, .knopf.stufenknopf.an { background: var(--gruen); color: #fff; }
+.knopf.schalter.warn { background: #f7d2cf; }

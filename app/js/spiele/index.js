@@ -9,5 +9,7 @@ import wege from './wege.js';
 import sortieren from './sortieren.js';
 import paare from './paare.js';
 import reihenfolge from './reihenfolge.js';
+import formpuzzle from './formpuzzle.js';
+import farben from './farben.js';
 
-export const SPIELE = [passtnicht, schatten, reihe, sudoku, zaehlen, labyrinth, wege, sortieren, paare, reihenfolge];
+export const SPIELE = [passtnicht, schatten, reihe, sudoku, zaehlen, labyrinth, wege, sortieren, paare, reihenfolge, formpuzzle, farben];
