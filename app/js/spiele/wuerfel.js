@@ -48,6 +48,8 @@ function zeige(aufgabe, flaeche, runde) {
     clearTimeout(uhr);
     reihe.classList.remove('verdeckt');
   });
+  // Wer nicht hingeschaut hat, tippt die verdeckten Würfel an und sieht sie noch einmal kurz.
+  reihe.addEventListener('click', () => { if (aufgabe.blitz && reihe.classList.contains('verdeckt')) zeigeKurz(SICHTBAR_MS); });
   if (aufgabe.blitz) zeigeKurz(SICHTBAR_MS + 900); // beim ersten Mal etwas länger: die Ansage läuft noch
   return {
     hilfe() {

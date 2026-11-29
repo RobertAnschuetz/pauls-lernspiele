@@ -140,3 +140,27 @@ test('silben alle: zwei oder drei von fünf Bildern haben die gesuchte Silbenzah
     assert.ok(treffer.length >= 2 && treffer.length <= 3);
   });
 });
+
+// Prüfung 30.11.
+import { fastReime } from '../app/js/kern/woerter.js';
+
+test('reime: kein falsches Bild reimt sich fast auf die richtige Gruppe', () => {
+  fuerAlle(reime, (a) => {
+    const w = a.auswahl.map(wort);
+    const gruppe = a.art === 'reim' ? wort(a.ziel).reim : w[(a.richtig + 1) % 4].reim;
+    w.forEach((x, i) => {
+      if (a.art === 'reim' ? i !== a.richtig : i === a.richtig) assert.ok(!fastReime(gruppe).includes(x.wort), `${x.wort} klingt fast wie ${gruppe}`);
+    });
+  }, 600);
+});
+
+test('silben: Wörter, die Kinder oft kürzer klatschen, kommen nicht vor', () => {
+  fuerAlle(silben, (a) => {
+    const alle = [a.ziel, a.links, a.rechts, ...(Array.isArray(a.auswahl) ? a.auswahl : [])].filter(e => e && e.wort);
+    for (const e of alle) assert.ok(!['Orange', 'Pinguin'].includes(e.wort), e.wort);
+  }, 600);
+});
+
+test('anlaut buchstabe: die Ansage nennt den Buchstaben', () => {
+  fuerAlle(anlaut, (a) => { if (a.art === 'buchstabe') assert.ok(a.ansage.includes(` ${a.buchstabe} `), a.ansage); });
+});

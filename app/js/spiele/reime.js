@@ -1,5 +1,5 @@
 // Spiel 14: Reime. Was reimt sich? Was reimt sich nicht?
-import { WOERTER, REIMGRUPPEN, reimgruppe } from '../kern/woerter.js';
+import { WOERTER, REIMGRUPPEN, reimgruppe, fastReime } from '../kern/woerter.js';
 import { el, bild } from '../kern/dom.js';
 import { wortkarte, eineRichtige, aufzaehlung, nur } from '../kern/auswahl.js';
 
@@ -8,7 +8,7 @@ const GROSSE_GRUPPEN = REIMGRUPPEN.filter(g => reimgruppe(g).length >= 3);
 
 function reim(stufe, zufall) {
   const [ziel, partner] = zufall.stichprobe(reimgruppe(zufall.wahl(REIMGRUPPEN)), 2);
-  const andere = WOERTER.filter(w => w.reim !== ziel.reim);
+  const andere = WOERTER.filter(w => w.reim !== ziel.reim && !fastReime(ziel.reim).includes(w.wort));
   const n = ANZAHL[stufe - 1] - 1;
   let falsche = zufall.stichprobe(andere, n);
   if (stufe >= 3) {
@@ -31,7 +31,7 @@ function reim(stufe, zufall) {
 function fremd(zufall) {
   const gruppe = zufall.wahl(GROSSE_GRUPPEN);
   const drei = zufall.stichprobe(reimgruppe(gruppe), 3);
-  const anders = zufall.wahl(WOERTER.filter(w => w.reim !== gruppe));
+  const anders = zufall.wahl(WOERTER.filter(w => w.reim !== gruppe && !fastReime(gruppe).includes(w.wort)));
   const richtig = zufall.ganz(0, 3);
   drei.splice(richtig, 0, anders);
   return {

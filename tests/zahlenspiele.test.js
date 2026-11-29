@@ -61,3 +61,11 @@ test('zahlenreihe: links und rechts der Lücke ist mindestens eine Zahl zu sehen
     assert.ok(a.folge.length - 1 >= 3);
   });
 });
+
+// Prüfung 30.11.
+test('zahlenreihe: keine falsche Antwort steht schon in der Reihe', () => {
+  fuerAlle(zahlenreihe, (a) => {
+    const richtig = a.folge[a.luecke];
+    for (const n of a.auswahl) if (n !== richtig) assert.ok(!a.folge.includes(n), `${n} steht schon in ${a.folge}`);
+  }, 600);
+});

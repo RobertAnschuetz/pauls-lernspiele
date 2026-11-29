@@ -51,3 +51,32 @@ test('Buchstaben für die Buchstabenspiele: einzelne Großbuchstaben mit je mind
     assert.ok(WOERTER.filter(w => w.anlaut === b).length >= 3, b);
   }
 });
+
+// Prüfung 30.11.: Zwielaute beginnen hörbar wie ein einfacher Vokal.
+import { klingenAehnlich, fastReime } from '../app/js/kern/woerter.js';
+
+test('Zwielaute gelten als ähnlich zu dem Vokal, mit dem sie hörbar beginnen', () => {
+  for (const [a, b] of [['A', 'Ei'], ['Au', 'Ei'], ['O', 'Eu'], ['A', 'Au'], ['Z', 'T']]) {
+    assert.ok(klingenAehnlich(a, b), `${a} ~ ${b}`);
+    assert.ok(klingenAehnlich(b, a), `${b} ~ ${a}`);
+  }
+  assert.ok(!klingenAehnlich('M', 'H'));
+});
+
+test('Wörter, die sich fast reimen, sind je Reimgruppe als Gegenspieler gesperrt', () => {
+  const gesperrt = (gruppe, wort) => fastReime(gruppe).includes(wort);
+  assert.ok(gesperrt('wal', 'Ball'));
+  assert.ok(gesperrt('nuss', 'Fuß'));
+  assert.ok(gesperrt('kanne', 'Banane'));
+  assert.ok(gesperrt('krone', 'Sonne'));
+  assert.ok(gesperrt('ohr', 'Traktor'));
+  assert.deepEqual(fastReime('gibtesnicht'), []);
+  // Jedes gesperrte Wort gibt es wirklich und es gehört nicht selbst zur Gruppe.
+  for (const gruppe of new Set(WOERTER.map(w => w.reim).filter(Boolean))) {
+    for (const wort of fastReime(gruppe)) {
+      const w = WOERTER.find(x => x.wort === wort);
+      assert.ok(w, wort);
+      assert.notEqual(w.reim, gruppe);
+    }
+  }
+});

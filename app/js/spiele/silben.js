@@ -1,10 +1,11 @@
 // Spiel 15: Silben. Wörter klatschen und Silben zählen.
-import { WOERTER } from '../kern/woerter.js';
+import { WOERTER as ALLE, SILBEN_UNKLAR } from '../kern/woerter.js';
 import { el, bild } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
 import { zahlKnopf } from '../kern/formen.js';
 import { wortkarte, eineRichtige, alleRichtigen, aufzaehlung, nur } from '../kern/auswahl.js';
 
+const WOERTER = ALLE.filter(w => !SILBEN_UNKLAR.includes(w.wort));
 const mitSilben = (n) => WOERTER.filter(w => w.silben === n);
 const ZAHLWORT = { 1: 'eine Silbe', 2: 'zwei Silben', 3: 'drei Silben' };
 

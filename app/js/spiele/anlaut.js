@@ -33,7 +33,7 @@ function buchstabe(zufall) {
   const { auswahl, richtig } = mitRichtigem(falsche, passend, zufall);
   return {
     art: 'buchstabe', ziel: null, buchstabe: b, auswahl: auswahl.map(nur), richtig,
-    ansage: `Welches Bild fängt mit diesem Buchstaben an? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
+    ansage: `Das ist ein ${b} . Welches Bild fängt mit ${b} an? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
   };
 }
 

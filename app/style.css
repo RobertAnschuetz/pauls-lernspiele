@@ -564,12 +564,13 @@ svg.labyrinth { width: 100%; height: 100%; touch-action: none; }
   border-radius: 32px; background: var(--farbe);
   box-shadow: 0 9px 0 rgba(58, 46, 57, 0.3);
   font-size: clamp(60px, 13vmin, 120px);
-  filter: saturate(0.55) brightness(0.86);
-  transition: filter 90ms, transform 90ms;
+  transition: filter 160ms, transform 90ms;
 }
 .tastenfeld.n9 .taste { width: clamp(96px, 18vmin, 160px); font-size: clamp(50px, 10vmin, 92px); }
 .taste.an { filter: saturate(1.3) brightness(1.15); transform: scale(1.08); box-shadow: 0 0 0 10px #fff, 0 9px 0 rgba(58, 46, 57, 0.3); }
+/* Beim Vorspielen sind die Tasten blass; in voller Farbe heißt: Du bist dran. */
 .tastenfeld.wartet { pointer-events: none; }
+.tastenfeld.wartet .taste:not(.an) { filter: saturate(0.4) brightness(0.8); }
 
 /* ---------- Nachfahren ---------- */
 

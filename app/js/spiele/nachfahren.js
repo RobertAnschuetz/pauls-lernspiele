@@ -112,6 +112,9 @@ function zeige(aufgabe, flaeche, runde) {
       clearInterval(laeuft);
       const s = aufgabe.striche[strich];
       let i = index;
+      const erster = s[Math.min(i, s.length - 1)];
+      helfer.setAttribute('cx', erster[0]);
+      helfer.setAttribute('cy', erster[1]);
       helfer.setAttribute('visibility', 'visible');
       laeuft = setInterval(() => {
         if (!bildflaeche.isConnected || i >= s.length) { clearInterval(laeuft); helfer.setAttribute('visibility', 'hidden'); return; }

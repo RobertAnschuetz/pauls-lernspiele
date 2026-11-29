@@ -50,10 +50,22 @@ export const WOERTER = ROH.map(([emoji, wort, anlaut, silben, reim = null]) => (
 export const reimgruppe = (name) => WOERTER.filter(w => w.reim === name);
 export const REIMGRUPPEN = [...new Set(WOERTER.map(w => w.reim).filter(Boolean))];
 
+// Wörter, die sich fast auf eine Gruppe reimen. Sie wären als falsche Antwort unfair.
+const FAST_REIME = {
+  wal: ['Ball'], nuss: ['Fuß'], kanne: ['Banane'], krone: ['Sonne'], ohr: ['Traktor'], katze: ['Tasse'],
+  hase: ['Tasse'], socke: ['Wolke'], zahn: ['Banane'],
+};
+export const fastReime = (gruppe) => FAST_REIME[gruppe] ?? [];
+
+// Wörter, die Kinder oft mit weniger Silben klatschen, als im Wörterbuch stehen.
+export const SILBEN_UNKLAR = ['Orange', 'Pinguin'];
+
 // Einzelne Buchstaben, die in den Buchstabenspielen vorkommen (klarer Laut, genug Wörter).
 export const BUCHSTABEN = [...new Set(WOERTER.map(w => w.anlaut))]
   .filter(a => a.length === 1 && a !== 'V' && WOERTER.filter(w => w.anlaut === a).length >= 3);
 
 // Laute, die sich für Kinderohren zu ähnlich anhören, um sie als Gegenspieler zu nehmen.
-const AEHNLICH = [['B', 'P'], ['D', 'T'], ['G', 'K'], ['M', 'N'], ['F', 'W'], ['F', 'V'], ['W', 'V'], ['F', 'Pf'], ['P', 'Pf'], ['S', 'Z'], ['S', 'Sch'], ['S', 'St'], ['Sch', 'St'], ['Ei', 'E'], ['Eu', 'E'], ['Au', 'A'], ['Ei', 'Eu']];
+const AEHNLICH = [['B', 'P'], ['D', 'T'], ['G', 'K'], ['M', 'N'], ['F', 'W'], ['F', 'V'], ['W', 'V'], ['F', 'Pf'], ['P', 'Pf'], ['S', 'Z'], ['S', 'Sch'], ['S', 'St'], ['Sch', 'St'], ['Ei', 'E'], ['Eu', 'E'], ['Au', 'A'], ['Ei', 'Eu'],
+  // Zwielaute beginnen hörbar wie ein einfacher Vokal: Ei wie A, Eu wie O.
+  ['A', 'Ei'], ['Au', 'Ei'], ['O', 'Eu'], ['Z', 'T']];
 export const klingenAehnlich = (a, b) => AEHNLICH.some(([x, y]) => (x === a && y === b) || (x === b && y === a));

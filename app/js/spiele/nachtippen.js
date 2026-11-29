@@ -1,6 +1,6 @@
 // Spiel 19: Nachtippen. Eine Reihenfolge ansehen, merken und genauso antippen.
 import { el } from '../kern/dom.js';
-import { klang } from '../kern/rueckmeldung.js';
+import { klang, blinke } from '../kern/rueckmeldung.js';
 
 const LAENGE = [2, 3, 4, 5, 6], FELDER = [4, 4, 6, 6, 9];
 const TASTEN = [
@@ -19,7 +19,7 @@ function neueAufgabe(stufe, zufall) {
 }
 
 function zeige(aufgabe, flaeche, runde) {
-  let stelle = 0, spieltVor = true, lauf = 0;
+  let stelle = 0, spieltVor = true, lauf = 0, fuehren = false;
   const tasten = Array.from({ length: aufgabe.felder }, (_, i) => {
     const [emoji, farbe, frequenz] = TASTEN[i];
     const t = el('button', 'taste', el('span', 'emoji', emoji));
@@ -35,7 +35,8 @@ function zeige(aufgabe, flaeche, runde) {
         return;
       }
       stelle++;
-      if (stelle === aufgabe.folge.length) { spieltVor = true; runde.richtig(); }
+      if (stelle === aufgabe.folge.length) { spieltVor = true; runde.richtig(); return; }
+      if (fuehren) blinke(tasten[aufgabe.folge[stelle]].t); // nach der Hilfe: Schritt für Schritt zeigen
     });
     return { t, frequenz };
   });
@@ -59,12 +60,14 @@ function zeige(aufgabe, flaeche, runde) {
       if (dieser !== lauf || !feld.isConnected) return;
       spieltVor = false;
       feld.classList.remove('wartet');
+      if (fuehren) blinke(tasten[aufgabe.folge[stelle]].t);
     }, verzoegerung + aufgabe.folge.length * (AN_MS + PAUSE_MS));
   }
 
   flaeche.append(feld);
   spieleVor(3200); // die Ansage zuerst ausreden lassen
-  return { hilfe: () => { stelle = 0; spieleVor(300); } };
+  // Hilfe: noch einmal vorspielen und danach jedes nächste Tier anzeigen.
+  return { hilfe: () => { fuehren = true; stelle = 0; spieleVor(300); } };
 }
 
 export default { id: 'nachtippen', symbol: '🎹', farbe: '#d9a5ff', neueAufgabe, zeige };
