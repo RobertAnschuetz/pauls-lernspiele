@@ -66,11 +66,15 @@ test('planeReise: wenig gespielte Bereiche kommen sicher dran', () => {
 test('planeReise: im Bereich kommt das am wenigsten gespielte Spiel dran', () => {
   let stand = leererStand(); const z = erzeugeZufall(1);
   for (let i = 0; i < 4; i++) { stand = rundeBeendet(stand, 'anlaut', 3, z).stand; stand = rundeBeendet(stand, 'reime', 3, z).stand; }
+  let mitSprache = 0;
   for (let start = 1; start <= 100; start++) {
     const plan = planeReise(stand, erzeugeZufall(start));
     const sprache = plan.find(id => bereichVon(id).id === 'sprache');
-    if (sprache) assert.equal(sprache, 'silben');
+    if (!sprache) continue;
+    mitSprache++;
+    assert.equal(sprache, 'silben');
   }
+  assert.ok(mitSprache >= 10, `Sprache kam nur ${mitSprache}-mal vor`);
 });
 
 test('planeReise: über viele Tage kommt jedes Spiel einmal dran', () => {
@@ -190,4 +194,34 @@ test('kaputte Reise-, Serien- und Statistikdaten werden verworfen, der Rest blei
   assert.equal(alt.reise, null);
   assert.deepEqual(alt.statistik, {});
   assert.deepEqual(alt.serie, { tage: 0, tag: null });
+});
+
+// Prüfung 30.11.
+test('Zusatz-Sticker der Reise füllt die Albumseite: Pokal und neue Seite', () => {
+  const z = erzeugeZufall(11), tag = '2026-11-30';
+  const voll = { ...leererStand(), album: { seiten: [Array.from({ length: 59 }, (_, i) => i)] } };
+  const { stand, zusatz } = spieleReise(voll, tag, z);
+  assert.equal(zusatz.pokal, true);
+  assert.equal(zusatz.sticker, 59);
+  assert.equal(stand.album.seiten[0].length, 60);
+  assert.deepEqual(stand.album.seiten[1], []);
+});
+
+test('Serie: liegt der gespeicherte Tag in der Zukunft, beginnt sie neu', () => {
+  const z = erzeugeZufall(12);
+  const s = spieleReise({ ...leererStand(), serie: { tage: 9, tag: '2027-05-01' } }, '2026-11-30', z).stand;
+  assert.deepEqual(s.serie, { tage: 1, tag: '2026-11-30' });
+});
+
+test('eine fertige Reise von gestern wird heute durch eine neue ersetzt', () => {
+  const z = erzeugeZufall(13);
+  const gestern = spieleReise(leererStand(), '2026-11-29', z).stand;
+  const heuteStand = holeReise(gestern, '2026-11-30', z);
+  assert.equal(heuteStand.reise.erledigt, 0);
+  assert.equal(heuteStand.reise.tag, '2026-11-30');
+});
+
+test('Statistik mit mehr gelösten Aufgaben als möglich wird verworfen', () => {
+  const s = ladeStand({ getItem: () => JSON.stringify({ ...leererStand(), statistik: { reime: { runden: 1, ohneHilfe: 6, zuletzt: null }, silben: { runden: 1, ohneHilfe: 5, zuletzt: null } } }), setItem() {} });
+  assert.deepEqual(Object.keys(s.statistik), ['silben']);
 });

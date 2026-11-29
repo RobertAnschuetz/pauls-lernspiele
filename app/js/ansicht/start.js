@@ -1,10 +1,11 @@
-// Startbildschirm: Sternezahl, Album und eine Kachel je Spiel.
+// Startbildschirm: Sternezahl, Tagesreise, Album und eine Kachel je Spiel.
 import { el, knopf } from '../kern/dom.js';
 import { SPIELE } from '../spiele/index.js';
 
 const HALTEDAUER = 3000;
 
-export function zeigeStart(buehne, stand, { spiel, album, eltern }) {
+// reise: { spiele: [id, id, id], erledigt, tage } – die heutige Tagesreise und die Serie in Tagen.
+export function zeigeStart(buehne, stand, { spiel, album, eltern, reise, reiseWeiter }) {
   const sterne = el('div', 'sternezahl', [el('span', 'emoji', '⭐'), el('span', 'zahl', String(stand.sterne))]);
 
   // Elternecke: drei Sekunden gedrückt halten.
@@ -19,17 +20,34 @@ export function zeigeStart(buehne, stand, { spiel, album, eltern }) {
   });
   for (const ereignis of ['pointerup', 'pointerleave', 'pointercancel']) sterne.addEventListener(ereignis, abbruch);
 
+  const offen = reise && reise.erledigt < reise.spiele.length;
   const kacheln = SPIELE.map((s) => {
     const k = knopf('kachel', el('span', 'emoji', s.symbol), () => spiel(s));
     k.style.setProperty('--farbe', s.farbe);
+    // Die nächste Station der Reise ist auch in der Kachelwand markiert.
+    if (offen && reise.spiele[reise.erledigt] === s.id) k.classList.add('reiseziel');
     return k;
   });
 
+  const kopf = [sterne];
+  if (reise) {
+    const teile = [el('span', 'emoji reisekarte', '🗺️')];
+    reise.spiele.forEach((id, i) => {
+      const s = SPIELE.find(x => x.id === id);
+      const zustand = i < reise.erledigt ? 'geschafft' : i === reise.erledigt ? 'dran' : 'offen';
+      const station = el('span', `station ${zustand}`, el('span', 'emoji', s?.symbol ?? '❔'));
+      if (s) station.style.setProperty('--farbe', s.farbe);
+      if (i) teile.push(el('span', 'reiseweg'));
+      teile.push(station);
+    });
+    teile.push(el('span', 'emoji reiseende', offen ? '▶️' : '🏆'));
+    if (reise.tage >= 2) teile.push(el('span', 'reiseserie', [el('span', 'emoji', '🔥'), String(reise.tage)]));
+    kopf.push(knopf(`reiseknopf ${offen ? '' : 'fertig'}`, teile, () => { if (offen) reiseWeiter(); }));
+  }
+  kopf.push(knopf('albumknopf', el('span', 'emoji', '📒'), album));
+
   buehne.replaceChildren(el('section', 'ansicht start', [
-    el('header', 'startkopf', [
-      sterne,
-      knopf('albumknopf', el('span', 'emoji', '📒'), album),
-    ]),
+    el('header', 'startkopf', kopf),
     el('div', 'kacheln', kacheln),
   ]));
 }

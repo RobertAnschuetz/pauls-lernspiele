@@ -7,10 +7,12 @@ import { ton, wackle, konfetti, zeigeHand, huepfe } from './rueckmeldung.js';
 import { sprich, schweige } from './sprache.js';
 
 const LOB = ['Super gemacht!', 'Toll, Paul!', 'Klasse!'];
+const LOB_REISE = 'Du hast die Tagesreise geschafft! Dafür gibt es noch einen Sticker.';
 const PAUSE_NACH_RICHTIG = 1100;
 
-// stand: aktueller Stand. beiStand(stand): sichern. beiEnde('nochmal' | 'start'): Runde verlassen.
-export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde }) {
+// stand: aktueller Stand. beiStand(stand): sichern. beiEnde('nochmal' | 'start' | 'weiter'): Runde verlassen.
+// tag: heutiges Datum für die Statistik. nachRunde(stand, spielId) -> { stand, zusatz }: Tagesreise fortschreiben.
+export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, tag = null, nachRunde = null }) {
   let r = neueRunde();
   let aktuell = {};
   let aufgabe = null;
@@ -46,7 +48,7 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde })
       }),
     ]),
   ]);
-  buehne.replaceChildren(el('section', `ansicht runde spielfarbe`, [kopf, flaeche]));
+  buehne.replaceChildren(el('section', 'ansicht runde spielfarbe', [kopf, flaeche]));
   buehne.firstChild.style.setProperty('--spielfarbe', spiel.farbe);
 
   const helfer = {
@@ -101,24 +103,38 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde })
   }
 
   function zeigeEnde() {
-    const ergebnis = rundeBeendet(stand, spiel.id, r.ohneHilfe, zufall);
+    const ergebnis = rundeBeendet(stand, spiel.id, r.ohneHilfe, zufall, tag);
     stand = ergebnis.stand;
+    // Zählt die Runde für die Tagesreise? Dann gibt es dort einen Schritt weiter.
+    const reise = nachRunde?.(stand, spiel.id) ?? null;
+    if (reise) stand = reise.stand;
+    const zusatz = reise?.zusatz ?? null;
     beiStand(stand);
-    const sticker = el('div', 'neuersticker', STICKER[ergebnis.sticker]);
-    const inhalt = [
-      el('div', 'stickerrahmen', sticker),
-    ];
-    if (ergebnis.pokal) inhalt.push(el('div', 'pokal', '🏆'));
-    inhalt.push(el('div', 'endknoepfe', [
-      knopf('gross gruen', '🔁', () => verlasse('nochmal')),
-      knopf('gross', '🏠', () => verlasse('start')),
-    ]));
+
+    const sticker = [el('div', 'stickerrahmen', el('div', 'neuersticker', STICKER[ergebnis.sticker]))];
+    if (zusatz?.fertig) sticker.push(el('div', 'stickerrahmen bonus', el('div', 'neuersticker', STICKER[zusatz.sticker])));
+    const inhalt = [el('div', 'stickerzeile', sticker)];
+
+    if (zusatz) {
+      // Drei Stationen der Reise: geschafft oder noch offen.
+      inhalt.push(el('div', 'reisestand', [
+        el('span', 'emoji', '🗺️'),
+        ...[0, 1, 2].map(i => el('span', `reisemarke ${i < zusatz.erledigt ? 'da' : ''}`, i < zusatz.erledigt ? '✅' : '⚪')),
+        ...(zusatz.fertig ? [el('span', 'emoji', '🏆')] : []),
+      ]));
+    }
+    if (ergebnis.pokal || zusatz?.pokal) inhalt.push(el('div', 'pokal', '🏆'));
+
+    inhalt.push(el('div', 'endknoepfe', zusatz && !zusatz.fertig
+      ? [knopf('gross gruen', '➡️', () => verlasse('weiter')), knopf('gross', '🏠', () => verlasse('start'))]
+      : [knopf('gross gruen', '🔁', () => verlasse('nochmal')), knopf('gross', '🏠', () => verlasse('start'))]));
+
     flaeche.className = 'flaeche rundenende';
     flaeche.replaceChildren(...inhalt);
     kopf.classList.add('still');
     konfetti(buehne);
     ton('runde');
-    sprich(zufall.wahl(LOB));
+    sprich(zusatz?.fertig ? LOB_REISE : zufall.wahl(LOB));
   }
 
   naechste();

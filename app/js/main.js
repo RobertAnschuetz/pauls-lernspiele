@@ -1,9 +1,11 @@
-// Einstieg: lädt den Stand und wechselt zwischen Start, Spielrunde und Album.
+// Einstieg: lädt den Stand und wechselt zwischen Start, Spielrunde, Album und Elternecke.
 import { ladeStand, sichereStand } from './kern/speicher.js';
 import { erzeugeZufall } from './kern/zufall.js';
 import { starteRunde } from './kern/runde.js';
 import { setzeTon, weckeTon } from './kern/rueckmeldung.js';
 import { setzeVorlesen } from './kern/sprache.js';
+import { heute, vortag, holeReise, reiseSchritt } from './kern/reise.js';
+import { SPIELE } from './spiele/index.js';
 import { zeigeStart } from './ansicht/start.js';
 import { zeigeAlbum } from './ansicht/album.js';
 import { zeigeEltern } from './ansicht/eltern.js';
@@ -19,11 +21,19 @@ function uebernimm(neu) {
   setzeVorlesen(stand.einstellungen.vorlesen);
 }
 
+const naechstesReisespiel = () => SPIELE.find(s => s.id === stand.reise?.spiele[stand.reise.erledigt]) ?? null;
+
 function start() {
+  // Jeden Tag eine neue Reise; am selben Tag bleibt sie, wie sie ist.
+  const mitReise = holeReise(stand, heute(), zufall);
+  if (mitReise !== stand) uebernimm(mitReise);
   zeigeStart(buehne, stand, {
     spiel: runde,
     album: () => zeigeAlbum(buehne, stand, { zurueck: start }),
     eltern: () => zeigeEltern(buehne, stand, { geaendert: uebernimm, zurueck: start }),
+    // Die Serie zählt nur, solange sie heute oder gestern weitergeführt wurde.
+    reise: { ...stand.reise, tage: [heute(), vortag(heute())].includes(stand.serie.tag) ? stand.serie.tage : 0 },
+    reiseWeiter: () => { const s = naechstesReisespiel(); if (s) runde(s); },
   });
 }
 
@@ -31,8 +41,15 @@ function runde(spiel) {
   starteRunde(spiel, buehne, {
     stand,
     zufall,
+    tag: heute(),
     beiStand: uebernimm,
-    beiEnde: (wohin) => (wohin === 'nochmal' ? runde(spiel) : start()),
+    nachRunde: (st, id) => reiseSchritt(st, id, heute(), zufall),
+    beiEnde: (wohin) => {
+      if (wohin === 'nochmal') return runde(spiel);
+      // Stand der Endbildschirm über Nacht offen, gilt die Reise von gestern nicht mehr.
+      const weiter = wohin === 'weiter' && stand.reise?.tag === heute() ? naechstesReisespiel() : null;
+      return weiter ? runde(weiter) : start();
+    },
   });
 }
 
@@ -47,6 +64,11 @@ for (const ereignis of ['gesturestart', 'gesturechange', 'contextmenu', 'dblclic
 }
 // Nur die Elternecke darf rollen.
 document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.rollbar')) e.preventDefault(); }, { passive: false });
+
+// Bleibt die App über Nacht offen, zeigt der Startbildschirm beim Zurückkommen die neue Reise.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && document.querySelector('.ansicht.start') && stand.reise?.tag !== heute()) start();
+});
 
 // Offline-Betrieb. Beim Entwickeln am PC bleibt er aus, außer mit ?sw in der Adresse.
 const lokal = ['localhost', '127.0.0.1'].includes(location.hostname);
