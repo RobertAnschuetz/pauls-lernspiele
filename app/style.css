@@ -376,3 +376,60 @@ svg.form { width: 1em; height: 1em; display: block; }
 @media (orientation: portrait) { .mehrfeld { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
 .mehrseite { display: grid; place-items: center; border-radius: 36px; background: var(--weiss); box-shadow: 0 7px 0 var(--schatten); padding: 16px; }
 .mehrseite .zaehlding { font-size: clamp(30px, 5.6vmin, 60px); }
+
+/* ---------- Labyrinth ---------- */
+
+.labyrinthfeld { display: grid; place-items: center; width: 100%; height: 100%; }
+svg.labyrinth { height: 100%; max-width: 100%; aspect-ratio: 1; touch-action: none; }
+.labyrinth .boden { fill: #fffdf8; }
+.labyrinth .mauern line { stroke: #3a2e39; stroke-width: 9; stroke-linecap: round; }
+.labyrinth .spur { fill: none; stroke: #ffcf3f; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.labzeichen { font-size: 62px; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.labzeichen.stein { font-size: 50px; }
+.wegtipp { fill: #57c785; opacity: 0; animation: tippleuchten 850ms 3; }
+@keyframes tippleuchten { 50% { opacity: 0.6; } }
+
+/* ---------- Verschlungene Wege ---------- */
+
+.wegfeld { display: flex; flex-direction: column; width: 100%; height: 100%; max-width: 1000px; }
+.wegzeile { display: grid; grid-template-columns: repeat(var(--n), 1fr); justify-items: center; align-items: center; }
+.wegtier { font-size: clamp(44px, 9vmin, 88px); padding: 4px; border-radius: 22px; }
+.wegtier.gefragt { background: var(--gelb); box-shadow: 0 0 0 6px #f2a100; animation: wackeln 900ms 1s infinite; }
+.wegnetz { flex: 1; min-height: 0; width: 100%; }
+.weglinie { fill: none; stroke: #3a2e39; stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.weglinie.tipp { stroke: #ff8a00 !important; stroke-width: 12; }
+.weglinie.geloest { stroke: var(--gruen) !important; stroke-width: 12; }
+.wegziel { width: clamp(88px, 13vmin, 130px); font-size: clamp(44px, 8vmin, 80px); }
+
+/* ---------- Paare ---------- */
+
+.paarfeld { position: relative; display: flex; justify-content: space-between; align-items: stretch; width: 100%; max-width: 900px; height: 100%; }
+.paarspalte { display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; z-index: 1; }
+.paarkarte { height: clamp(88px, 13.5vh, 150px); width: auto; font-size: clamp(46px, 8.6vh, 96px); touch-action: none; }
+.paarkarte.gewaehlt { outline: 8px solid var(--gelb); outline-offset: -4px; }
+.paarlinien { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.paarlinie { stroke: #f2a100; stroke-width: 9; stroke-linecap: round; }
+.paarlinie.fest { stroke: var(--gruen); }
+
+/* ---------- Reihenfolge ---------- */
+
+.plaetze { display: flex; justify-content: center; gap: clamp(6px, 1.6vmin, 18px); }
+.platz {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: calc(var(--bild) + 36px); height: calc(var(--bild) + 36px);
+  border-radius: 30px; border: 6px dashed color-mix(in srgb, var(--spielfarbe) 70%, #000);
+  background: rgba(255, 255, 255, 0.7);
+}
+.platz.nah { background: #fff; border-style: solid; }
+.platz.belegt { border-style: solid; border-color: var(--gruen); background: #fff; }
+.platznummer { font-size: calc(var(--bild) * 0.42); opacity: 0.28; }
+.ordnekarte.liegt { box-shadow: none; background: none; pointer-events: none; }
+.kartenzahl { font-size: 0.8em; line-height: 1; }
+.ordnen.n6 { --bild: clamp(46px, 9.4vw, 104px); }
+.ordnen.n7 { --bild: clamp(40px, 7.8vw, 92px); }
+@media (orientation: portrait) {
+  .ordnen.n5 { --bild: clamp(40px, 11vw, 100px); }
+  .ordnen.n6, .ordnen.n7 { --bild: clamp(36px, 7.4vw, 80px); }
+}
+.ordnen .ding, .ordnen .platz { border-radius: 22px; }
+.ordnen.n6 .ding, .ordnen.n6 .platz, .ordnen.n7 .ding, .ordnen.n7 .platz { width: calc(var(--bild) + 18px); height: calc(var(--bild) + 18px); }
