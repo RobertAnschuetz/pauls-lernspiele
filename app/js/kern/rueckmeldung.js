@@ -44,6 +44,22 @@ export function ton(name) {
   } catch { /* kein Ton möglich */ }
 }
 
+// Ein einzelner Ton in beliebiger Höhe (für das Nachtippen: jedes Tier hat seinen Ton).
+export function klang(frequenz, dauer = 0.3) {
+  if (!tonAn || !ac) return;
+  try {
+    const jetzt = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle';
+    o.frequency.value = frequenz;
+    g.gain.setValueAtTime(0.0001, jetzt);
+    g.gain.exponentialRampToValueAtTime(0.22, jetzt + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, jetzt + dauer);
+    o.connect(g).connect(ac.destination);
+    o.start(jetzt);
+    o.stop(jetzt + dauer + 0.05);
+  } catch { /* kein Ton möglich */ }
+}
+
 function einmal(element, klasse, dauer) {
   if (!element) return;
   element.classList.remove(klasse);

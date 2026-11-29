@@ -2,7 +2,7 @@
 // Geantwortet wird sofort aus dem Zwischenspeicher; im Hintergrund wird die Datei
 // aufgefrischt, sodass eine neue Fassung beim übernächsten Start da ist.
 // Wer Dateien hinzufügt oder entfernt, zählt VERSION hoch und pflegt DATEIEN.
-const VERSION = 'lernspiele-1';
+const VERSION = 'lernspiele-2';
 const DATEIEN = [
   './',
   'index.html',
@@ -14,30 +14,41 @@ const DATEIEN = [
   'js/ansicht/album.js',
   'js/ansicht/eltern.js',
   'js/ansicht/start.js',
+  'js/kern/auswahl.js',
   'js/kern/daten.js',
   'js/kern/dom.js',
   'js/kern/formen.js',
   'js/kern/fortschritt.js',
+  'js/kern/glyphen.js',
   'js/kern/rueckmeldung.js',
   'js/kern/runde.js',
   'js/kern/rundenlogik.js',
   'js/kern/speicher.js',
   'js/kern/sprache.js',
+  'js/kern/woerter.js',
   'js/kern/ziehen.js',
   'js/kern/zufall.js',
   'js/spiele/index.js',
+  'js/spiele/anlaut.js',
   'js/spiele/farben.js',
   'js/spiele/formpuzzle.js',
   'js/spiele/labyrinth.js',
+  'js/spiele/memory.js',
+  'js/spiele/nachfahren.js',
+  'js/spiele/nachtippen.js',
   'js/spiele/paare.js',
   'js/spiele/passtnicht.js',
   'js/spiele/reihe.js',
   'js/spiele/reihenfolge.js',
+  'js/spiele/reime.js',
   'js/spiele/schatten.js',
+  'js/spiele/silben.js',
   'js/spiele/sortieren.js',
   'js/spiele/sudoku.js',
   'js/spiele/wege.js',
-  'js/spiele/zaehlen.js'
+  'js/spiele/wuerfel.js',
+  'js/spiele/zaehlen.js',
+  'js/spiele/zahlenreihe.js'
 ];
 
 self.addEventListener('install', (ereignis) => {

@@ -12,6 +12,8 @@ const NAMEN = {
   passtnicht: 'Was passt nicht?', schatten: 'Schatten finden', reihe: 'Reihe fortsetzen', sudoku: 'Bilder-Sudoku',
   zaehlen: 'Zählen und Rechnen', labyrinth: 'Labyrinth', wege: 'Verschlungene Wege', sortieren: 'Sortieren',
   paare: 'Was gehört zusammen?', reihenfolge: 'Reihenfolge', formpuzzle: 'Formen', farben: 'Farben mischen',
+  anlaut: 'Anlaute und Buchstaben', reime: 'Reime', silben: 'Silben klatschen', wuerfel: 'Würfelblick',
+  zahlenreihe: 'Zahlenreihe', memory: 'Memory', nachtippen: 'Nachtippen', nachfahren: 'Nachfahren und Schreiben',
 };
 
 export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
