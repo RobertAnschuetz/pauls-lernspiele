@@ -71,6 +71,18 @@ function neueAufgabe(stufe, zufall) {
   }
 }
 
+const RAND = 8, FELD = 100;
+
+// Welches Feld liegt unter dem Finger? Das Brett ist quadratisch und sitzt mittig im
+// Bild, auch wenn das Bild auf dem Schirm höher oder breiter ist (Hochformat).
+export function feldBei(rechteck, breite, hoehe, x, y) {
+  const bildB = breite * FELD + 2 * RAND, bildH = hoehe * FELD + 2 * RAND;
+  const einheit = Math.min(rechteck.width / bildB, rechteck.height / bildH);
+  const links = rechteck.left + (rechteck.width - bildB * einheit) / 2;
+  const oben = rechteck.top + (rechteck.height - bildH * einheit) / 2;
+  return [Math.floor(((x - links) / einheit - RAND) / FELD), Math.floor(((y - oben) / einheit - RAND) / FELD)];
+}
+
 const SVG = 'http://www.w3.org/2000/svg';
 const svg = (tag, eigenschaften = {}, text) => {
   const e = document.createElementNS(SVG, tag);
@@ -130,10 +142,7 @@ function zeige(aufgabe, flaeche, runde) {
 
   function folge(e) {
     if (fertig) return;
-    const r = bildflaeche.getBoundingClientRect();
-    const einheit = r.width / (b * Z + 16);
-    const fx = Math.floor(((e.clientX - r.left) / einheit - 8) / Z);
-    const fy = Math.floor(((e.clientY - r.top) / einheit - 8) / Z);
+    const [fx, fy] = feldBei(bildflaeche.getBoundingClientRect(), b, h, e.clientX, e.clientY);
     // Geradeaus in Richtung des Fingers, solange der Weg frei ist.
     for (let i = 0; i < b + h && !fertig && finger !== null; i++) {
       const [x, y] = ort();

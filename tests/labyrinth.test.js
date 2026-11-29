@@ -56,3 +56,28 @@ test('findeWeg findet auch von unterwegs zum Ziel und gibt am Ziel nur das Ziel 
     assert.deepEqual(findeWeg(a, a.ziel), [a.ziel]);
   }, 30);
 });
+
+// Schlussprüfung: Im Hochformat ist das Bild nicht quadratisch auf dem Schirm, das Brett liegt mittig darin.
+import { feldBei } from '../app/js/spiele/labyrinth.js';
+
+test('feldBei: quadratisches Bild, Finger auf Feldmitte', () => {
+  const r = { left: 100, top: 50, width: 416, height: 416 }; // 4 Felder à 100 + 2×8 Rand
+  assert.deepEqual(feldBei(r, 4, 4, 100 + 8 + 50, 50 + 8 + 50), [0, 0]);
+  assert.deepEqual(feldBei(r, 4, 4, 100 + 8 + 350, 50 + 8 + 250), [3, 2]);
+});
+
+test('feldBei: hohes Bild (Hochformat) – das Brett sitzt in der Mitte, nicht oben', () => {
+  const r = { left: 0, top: 0, width: 416, height: 716 }; // 150 px Luft oben und unten
+  assert.deepEqual(feldBei(r, 4, 4, 58, 150 + 58), [0, 0]);
+  assert.deepEqual(feldBei(r, 4, 4, 58, 150 + 8 + 350), [0, 3]);
+});
+
+test('feldBei: breites Bild – das Brett sitzt waagerecht in der Mitte', () => {
+  const r = { left: 0, top: 0, width: 816, height: 416 };
+  assert.deepEqual(feldBei(r, 4, 4, 200 + 58, 58), [0, 0]);
+});
+
+test('feldBei: doppelt so groß gezeichnet', () => {
+  const r = { left: 0, top: 0, width: 832, height: 832 };
+  assert.deepEqual(feldBei(r, 4, 4, 2 * (8 + 250), 2 * (8 + 150)), [2, 1]);
+});

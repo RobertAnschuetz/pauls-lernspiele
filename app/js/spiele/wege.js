@@ -5,6 +5,7 @@ import { blinke } from '../kern/rueckmeldung.js';
 const LINIEN = [3, 4, 5, 6, 6];
 const TIERE = ['🐶', '🐱', '🐭', '🐰', '🐸', '🐻', '🦊', '🐷', '🐔', '🐢'];
 const ZIELE = ['🏠', '🌳', '⛺', '🏰', '🛖', '🏝️', '⛰️', '🚪'];
+const ABSTAND = 0.06;
 const LINIENFARBEN = ['#f2545b', '#3d8bfd', '#3fbf7f', '#ff9838', '#9b6dff', '#2e2e2e'];
 
 function neueAufgabe(stufe, zufall) {
@@ -16,7 +17,7 @@ function neueAufgabe(stufe, zufall) {
 
   const punkte = stufe === 5 ? 6 : 5; // mehr Stützpunkte = mehr Schlingen
   const x = (i) => (i + 0.5) / n;
-  const linien = reihe.map((i) => {
+  const ziehe = () => reihe.map((i) => {
     const linie = [[x(i), 0]];
     for (let k = 1; k < punkte - 1; k++) {
       const t = k / (punkte - 1);
@@ -27,6 +28,12 @@ function neueAufgabe(stufe, zufall) {
     linie.push([x(ziel[i]), 1]);
     return linie;
   });
+  // Zwei Linien dürfen nicht über ein ganzes Stück fast aufeinander liegen,
+  // sonst kann man ihnen mit den Augen nicht folgen.
+  const verklebt = (l) => l.some((p, i) => l.some((q, j) => j > i &&
+    p.some((_, k) => k + 1 < p.length && Math.abs(p[k][0] - q[k][0]) < ABSTAND && Math.abs(p[k + 1][0] - q[k + 1][0]) < ABSTAND)));
+  let linien = ziehe();
+  while (verklebt(linien)) linien = ziehe();
 
   return {
     oben: zufall.stichprobe(TIERE, n), unten: zufall.stichprobe(ZIELE, n), ziel, linien, frage,

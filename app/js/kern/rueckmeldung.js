@@ -13,7 +13,7 @@ export function weckeTon() {
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!AC) return;
     if (!ac) ac = new AC();
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running') ac.resume(); // iOS: auch 'interrupted' nach App-Wechsel
   } catch { /* kein Ton möglich */ }
 }
 

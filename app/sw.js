@@ -61,6 +61,8 @@ self.addEventListener('fetch', (ereignis) => {
       const frisch = fetch(anfrage)
         .then((antwort) => { if (antwort.ok) speicher.put(anfrage, antwort.clone()); return antwort; })
         .catch(() => vorhanden);
+      // Das Auffrischen darf zu Ende laufen, auch wenn die Antwort schon raus ist.
+      if (vorhanden) ereignis.waitUntil(frisch);
       return vorhanden ?? frisch;
     }),
   );

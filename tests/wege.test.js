@@ -42,3 +42,17 @@ test('jede Linie läuft von ihrem Tier oben zu ihrem Ziel unten und nur abwärts
 test('die gefragte Linie führt nicht einfach gerade nach unten', () => {
   fuerAlle(wege, (a) => assert.notEqual(a.ziel[a.frage], a.frage));
 });
+
+// Schlussprüfung: Zwei Linien dürfen nicht über ein ganzes Stück fast aufeinander liegen.
+test('keine zwei Linien laufen über ein ganzes Stück dicht nebeneinander', () => {
+  fuerAlle(wege, (a) => {
+    const n = a.linien.length;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const p = a.linien[i], q = a.linien[j];
+      for (let k = 0; k + 1 < p.length; k++) {
+        const dicht = Math.abs(p[k][0] - q[k][0]) < 0.06 && Math.abs(p[k + 1][0] - q[k + 1][0]) < 0.06;
+        assert.ok(!dicht, `Linien ${i} und ${j} liegen bei Stück ${k} aufeinander`);
+      }
+    }
+  }, 400);
+});

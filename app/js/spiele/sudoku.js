@@ -97,6 +97,7 @@ function zeige(aufgabe, flaeche, runde) {
   const n = aufgabe.groesse, b = blockBreite(n);
   const offen = new Set();
   let gewaehlt = -1;
+  let ruheBis = 0; // kurz nach einem Treffer zählt ein zweiter Tipp auf denselben Knopf nicht
 
   const zellen = aufgabe.vorgabe.map((wert, i) => {
     const z = el(wert === null ? 'button' : 'div', 'zelle');
@@ -122,8 +123,9 @@ function zeige(aufgabe, flaeche, runde) {
     const k = el('button', 'karte symbolknopf', bild(symbol));
     k.type = 'button';
     k.addEventListener('click', () => {
-      if (gewaehlt === -1) return;
+      if (gewaehlt === -1 || performance.now() < ruheBis) return;
       if (aufgabe.loesung[gewaehlt] !== wert) { runde.fehler(k); return; }
+      ruheBis = performance.now() + 450;
       const z = zellen[gewaehlt];
       z.append(bild(symbol));
       z.classList.remove('leer', 'gewaehlt');

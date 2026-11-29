@@ -34,7 +34,7 @@ body {
   background-size: 28px 28px;
 }
 
-#buehne { height: 100dvh; }
+#buehne { height: 100vh; height: 100dvh; }
 
 /* Im Spiel bewegt ein Finger nie die Seite; nur die Elternecke darf rollen. */
 .ansicht:not(.eltern), .ansicht:not(.eltern) * { touch-action: none; }
@@ -112,10 +112,10 @@ button:disabled { opacity: 0.3; }
   --farbe: #ffb347;
   border-radius: 36px;
   background: var(--farbe);
-  box-shadow: 0 10px 0 color-mix(in srgb, var(--farbe) 68%, #000), inset 0 4px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 0 rgba(58, 46, 57, 0.3), inset 0 4px 0 rgba(255, 255, 255, 0.35); box-shadow: 0 10px 0 color-mix(in srgb, var(--farbe) 68%, #000), inset 0 4px 0 rgba(255, 255, 255, 0.35);
   font-size: clamp(56px, 12vmin, 120px);
 }
-.knopf.kachel:active { transform: translateY(8px); box-shadow: 0 2px 0 color-mix(in srgb, var(--farbe) 68%, #000); }
+.knopf.kachel:active { transform: translateY(8px); box-shadow: 0 2px 0 rgba(58, 46, 57, 0.3); box-shadow: 0 2px 0 color-mix(in srgb, var(--farbe) 68%, #000); }
 .knopf.kachel .emoji { filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.15)); }
 
 /* ---------- Runde ---------- */
@@ -136,8 +136,8 @@ button:disabled { opacity: 0.3; }
   align-items: center;
   justify-content: center;
   border-radius: 40px;
-  background: color-mix(in srgb, var(--spielfarbe, #ffb347) 16%, var(--weiss));
-  border: 6px solid color-mix(in srgb, var(--spielfarbe, #ffb347) 45%, var(--weiss));
+  background: var(--weiss); background: color-mix(in srgb, var(--spielfarbe, #ffb347) 16%, var(--weiss));
+  border: 6px solid var(--spielfarbe, #ffb347); border: 6px solid color-mix(in srgb, var(--spielfarbe, #ffb347) 45%, var(--weiss));
   padding: var(--rand);
 }
 .flaeche.geschafft { pointer-events: none; }
@@ -204,7 +204,7 @@ svg.form { width: 1em; height: 1em; display: block; }
   padding: 14px 20px;
   border-radius: 36px;
   background: rgba(255, 255, 255, 0.7);
-  border: 6px dashed color-mix(in srgb, var(--spielfarbe, #ffb347) 70%, #000);
+  border: 6px dashed var(--spielfarbe, #ffb347); border: 6px dashed color-mix(in srgb, var(--spielfarbe, #ffb347) 70%, #000);
 }
 .korb.nah { background: #fff; border-style: solid; }
 .korbsymbol { font-size: clamp(60px, 13vmin, 120px); flex: none; }
@@ -311,7 +311,7 @@ svg.form { width: 1em; height: 1em; display: block; }
   display: grid; place-items: center;
   width: clamp(150px, 30vmin, 260px); aspect-ratio: 1;
   border-radius: 50%; background: var(--weiss);
-  border: 8px solid color-mix(in srgb, var(--spielfarbe) 60%, #fff);
+  border: 8px solid var(--spielfarbe); border: 8px solid color-mix(in srgb, var(--spielfarbe) 60%, #fff);
   font-size: clamp(90px, 19vmin, 170px);
 }
 
@@ -381,7 +381,7 @@ svg.form { width: 1em; height: 1em; display: block; }
 /* ---------- Labyrinth ---------- */
 
 .labyrinthfeld { display: grid; place-items: center; width: 100%; height: 100%; }
-svg.labyrinth { height: 100%; max-width: 100%; aspect-ratio: 1; touch-action: none; }
+svg.labyrinth { width: 100%; height: 100%; touch-action: none; }
 .labyrinth .boden { fill: #fffdf8; }
 .labyrinth .mauern line { stroke: #3a2e39; stroke-width: 9; stroke-linecap: round; }
 .labyrinth .spur { fill: none; stroke: #ffcf3f; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
@@ -406,7 +406,7 @@ svg.labyrinth { height: 100%; max-width: 100%; aspect-ratio: 1; touch-action: no
 
 .paarfeld { position: relative; display: flex; justify-content: space-between; align-items: stretch; width: 100%; max-width: 900px; height: 100%; }
 .paarspalte { display: flex; flex-direction: column; justify-content: space-evenly; gap: 4px; z-index: 1; }
-.paarfeld { --hoch: min(150px, calc((100dvh - 190px) / var(--n, 4) - 6px)); }
+.paarfeld { --hoch: min(150px, calc((100vh - 190px) / var(--n, 4) - 6px)); --hoch: min(150px, calc((100dvh - 190px) / var(--n, 4) - 6px)); }
 .paarkarte { height: var(--hoch); width: var(--hoch); aspect-ratio: auto; font-size: calc(var(--hoch) * 0.62); border-radius: 24px; touch-action: none; }
 .paarkarte.gewaehlt { outline: 8px solid var(--gelb); outline-offset: -4px; }
 .paarlinien { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -419,13 +419,13 @@ svg.labyrinth { height: 100%; max-width: 100%; aspect-ratio: 1; touch-action: no
 .platz {
   position: relative; display: grid; place-items: center; flex: none;
   width: calc(var(--bild) + 36px); height: calc(var(--bild) + 36px);
-  border-radius: 30px; border: 6px dashed color-mix(in srgb, var(--spielfarbe) 70%, #000);
+  border-radius: 30px; border: 6px dashed var(--spielfarbe); border: 6px dashed color-mix(in srgb, var(--spielfarbe) 70%, #000);
   background: rgba(255, 255, 255, 0.7);
 }
 .platz.nah { background: #fff; border-style: solid; }
 .platz.belegt { border-style: solid; border-color: var(--gruen); background: #fff; }
 /* Eine wachsende Stufe zeigt: hier kommt das Kleinste hin, dort das Größte. */
-.platzstufe { position: absolute; left: 22%; right: 22%; bottom: 12%; height: calc(var(--stufe) * 70%); border-radius: 8px 8px 4px 4px; background: color-mix(in srgb, var(--spielfarbe) 55%, #fff); opacity: 0.55; }
+.platzstufe { position: absolute; left: 22%; right: 22%; bottom: 12%; height: calc(var(--stufe) * 70%); border-radius: 8px 8px 4px 4px; background: var(--spielfarbe); background: color-mix(in srgb, var(--spielfarbe) 55%, #fff); opacity: 0.55; }
 .platz.belegt .platzstufe { display: none; }
 .ordnekarte.liegt { box-shadow: none; background: none; pointer-events: none; }
 .kartenzahl { font-size: 0.8em; line-height: 1; }

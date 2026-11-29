@@ -12,8 +12,10 @@ export function zeigeStart(buehne, stand, { spiel, album, eltern }) {
   const abbruch = () => { clearTimeout(uhr); uhr = null; sterne.classList.remove('gehalten'); };
   sterne.addEventListener('pointerdown', () => {
     if (!eltern) return;
+    clearTimeout(uhr); // ein zweiter Finger startet keine zweite Uhr
     sterne.classList.add('gehalten');
-    uhr = setTimeout(() => { abbruch(); eltern(); }, HALTEDAUER);
+    // Nur öffnen, wenn der Startbildschirm noch zu sehen ist (sonst platzt die Elternecke in ein Spiel).
+    uhr = setTimeout(() => { abbruch(); if (sterne.isConnected) eltern(); }, HALTEDAUER);
   });
   for (const ereignis of ['pointerup', 'pointerleave', 'pointercancel']) sterne.addEventListener(ereignis, abbruch);
 

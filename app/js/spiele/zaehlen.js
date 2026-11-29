@@ -60,8 +60,8 @@ function neueAufgabe(stufe, zufall) {
 }
 
 // Eine Menge von Dingen. Antippen zählt mit: Das Ding bekommt seine Nummer.
-function menge(emoji, anzahl, { durchgestrichen = 0, zaehlbar = true } = {}) {
-  let gezaehlt = 0;
+// zaehler wird geteilt, wenn zwei Mengen zusammengezählt werden sollen.
+function menge(emoji, anzahl, { durchgestrichen = 0, zaehlbar = true, zaehler = { n: 0 } } = {}) {
   const m = el('div', 'menge');
   for (let i = 0; i < anzahl; i++) {
     const d = el('span', 'zaehlding', bild(emoji));
@@ -69,7 +69,7 @@ function menge(emoji, anzahl, { durchgestrichen = 0, zaehlbar = true } = {}) {
     else if (zaehlbar) {
       d.addEventListener('pointerdown', () => {
         if (d.dataset.nr) return;
-        d.dataset.nr = String(++gezaehlt);
+        d.dataset.nr = String(++zaehler.n);
         d.classList.add('gezaehlt');
       });
     }
@@ -99,7 +99,8 @@ function zeige(aufgabe, flaeche, runde) {
   let oben;
   if (aufgabe.art === 'zaehle') oben = menge(aufgabe.emoji, aufgabe.anzahl);
   else if (aufgabe.art === 'plus') {
-    oben = el('div', 'rechnung', [menge(aufgabe.emoji, aufgabe.a), el('span', 'rechenzeichen', '+'), menge(aufgabe.emoji, aufgabe.b)]);
+    const zaehler = { n: 0 };
+    oben = el('div', 'rechnung', [menge(aufgabe.emoji, aufgabe.a, { zaehler }), el('span', 'rechenzeichen', '+'), menge(aufgabe.emoji, aufgabe.b, { zaehler })]);
   } else oben = menge(aufgabe.emoji, aufgabe.a, { durchgestrichen: aufgabe.b });
 
   const richtig = aufgabe.art === 'zaehle' ? aufgabe.anzahl : aufgabe.ergebnis;
