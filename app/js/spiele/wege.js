@@ -21,7 +21,7 @@ function neueAufgabe(stufe, zufall) {
     for (let k = 1; k < punkte - 1; k++) {
       const t = k / (punkte - 1);
       const gerade = x(i) + (x(ziel[i]) - x(i)) * t;
-      const schlenker = (zufall.zahl() - 0.5) * 0.7;
+      const schlenker = (zufall.zahl() - 0.5) * 0.5;
       linie.push([Math.min(0.94, Math.max(0.06, gerade + schlenker)), t]);
     }
     linie.push([x(ziel[i]), 1]);

@@ -97,6 +97,7 @@ function zeige(aufgabe, flaeche, runde) {
   });
   rechts.forEach((k, r) => k.addEventListener('click', () => pruefe(r)));
 
+  feld.style.setProperty('--n', links.length);
   feld.append(el('div', 'paarspalte', links), el('div', 'paarspalte', rechts), linien);
   flaeche.append(feld);
 

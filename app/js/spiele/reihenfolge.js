@@ -47,9 +47,9 @@ function neueAufgabe(stufe, zufall) {
 function zeige(aufgabe, flaeche, runde) {
   const n = aufgabe.karten.length;
   const plaetze = Array.from({ length: n }, (_, i) => {
-    const p = el('div', 'platz', el('span', 'platznummer', String(i + 1)));
-    if (aufgabe.art === 'groesse') p.style.setProperty('--marke', 0.35 + (0.65 * i) / (n - 1));
-    return p;
+    const stufe = el('span', 'platzstufe');
+    stufe.style.setProperty('--stufe', 0.2 + (0.8 * i) / (n - 1));
+    return el('div', 'platz', stufe);
   });
   const offen = new Map();
 

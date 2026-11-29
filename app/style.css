@@ -405,8 +405,9 @@ svg.labyrinth { height: 100%; max-width: 100%; aspect-ratio: 1; touch-action: no
 /* ---------- Paare ---------- */
 
 .paarfeld { position: relative; display: flex; justify-content: space-between; align-items: stretch; width: 100%; max-width: 900px; height: 100%; }
-.paarspalte { display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; z-index: 1; }
-.paarkarte { height: clamp(88px, 13.5vh, 150px); width: auto; font-size: clamp(46px, 8.6vh, 96px); touch-action: none; }
+.paarspalte { display: flex; flex-direction: column; justify-content: space-evenly; gap: 4px; z-index: 1; }
+.paarfeld { --hoch: min(150px, calc((100dvh - 190px) / var(--n, 4) - 6px)); }
+.paarkarte { height: var(--hoch); width: var(--hoch); aspect-ratio: auto; font-size: calc(var(--hoch) * 0.62); border-radius: 24px; touch-action: none; }
 .paarkarte.gewaehlt { outline: 8px solid var(--gelb); outline-offset: -4px; }
 .paarlinien { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .paarlinie { stroke: #f2a100; stroke-width: 9; stroke-linecap: round; }
@@ -423,7 +424,9 @@ svg.labyrinth { height: 100%; max-width: 100%; aspect-ratio: 1; touch-action: no
 }
 .platz.nah { background: #fff; border-style: solid; }
 .platz.belegt { border-style: solid; border-color: var(--gruen); background: #fff; }
-.platznummer { font-size: calc(var(--bild) * 0.42); opacity: 0.28; }
+/* Eine wachsende Stufe zeigt: hier kommt das Kleinste hin, dort das Größte. */
+.platzstufe { position: absolute; left: 22%; right: 22%; bottom: 12%; height: calc(var(--stufe) * 70%); border-radius: 8px 8px 4px 4px; background: color-mix(in srgb, var(--spielfarbe) 55%, #fff); opacity: 0.55; }
+.platz.belegt .platzstufe { display: none; }
 .ordnekarte.liegt { box-shadow: none; background: none; pointer-events: none; }
 .kartenzahl { font-size: 0.8em; line-height: 1; }
 .ordnen.n6 { --bild: clamp(46px, 9.4vw, 104px); }
