@@ -1,4 +1,5 @@
 // Sterne, Stufen und Sticker. Alle Funktionen geben einen neuen Stand zurück.
+import { ALLE_SPIEL_IDS } from './bereiche.js';
 
 export const STICKER_JE_SEITE = 60;
 export const HOECHSTE_STUFE = 5;
@@ -12,6 +13,9 @@ export function leererStand() {
     album: { seiten: [[]] },
     spiele: {},
     einstellungen: { ton: true, vorlesen: true, punkte: true },
+    statistik: {}, // je Spiel: { runden, ohneHilfe, zuletzt }
+    reise: null, // Tagesreise: { tag, spiele: [id, id, id], erledigt }
+    serie: { tage: 0, tag: null }, // Tage hintereinander mit geschaffter Reise
   };
 }
 
@@ -34,7 +38,21 @@ export function setzeEinstellung(stand, name, wert) {
   return { ...stand, einstellungen: { ...stand.einstellungen, [name]: wert } };
 }
 
-export function rundeBeendet(stand, spielId, ohneHilfe, zufall) {
+// Legt einen neuen Sticker auf die aktuelle Albumseite. Ist sie damit voll, gibt es den Pokal.
+export function stickerDazu(stand, zufall) {
+  const seiten = stand.album.seiten.map(s => [...s]);
+  const letzte = seiten[seiten.length - 1];
+  const frei = [];
+  for (let i = 0; i < STICKER_JE_SEITE; i++) if (!letzte.includes(i)) frei.push(i);
+  const sticker = zufall.wahl(frei);
+  letzte.push(sticker);
+  const pokal = letzte.length === STICKER_JE_SEITE;
+  if (pokal) seiten.push([]);
+  return { stand: { ...stand, album: { ...stand.album, seiten } }, sticker, pokal };
+}
+
+// tag (JJJJ-MM-TT) ist freiwillig und wird nur für die Statistik gebraucht.
+export function rundeBeendet(stand, spielId, ohneHilfe, zufall, tag = null) {
   let { stufe, aufstieg, schwach } = spielStand(stand, spielId);
   let wechsel = 'gleich';
 
@@ -51,24 +69,21 @@ export function rundeBeendet(stand, spielId, ohneHilfe, zufall) {
     if (stufe > 1) { stufe -= 1; aufstieg = 0; wechsel = 'runter'; }
   }
 
-  const seiten = stand.album.seiten.map(s => [...s]);
-  const letzte = seiten[seiten.length - 1];
-  const frei = [];
-  for (let i = 0; i < STICKER_JE_SEITE; i++) if (!letzte.includes(i)) frei.push(i);
-  const sticker = zufall.wahl(frei);
-  letzte.push(sticker);
-  const pokal = letzte.length === STICKER_JE_SEITE;
-  if (pokal) seiten.push([]);
+  const bisher = stand.statistik?.[spielId] ?? { runden: 0, ohneHilfe: 0, zuletzt: null };
+  const mitSticker = stickerDazu(stand, zufall);
 
   return {
     stand: {
-      ...stand,
-      album: { ...stand.album, seiten },
+      ...mitSticker.stand,
       spiele: { ...stand.spiele, [spielId]: { stufe, aufstieg, schwach } },
+      statistik: {
+        ...stand.statistik,
+        [spielId]: { runden: bisher.runden + 1, ohneHilfe: bisher.ohneHilfe + ohneHilfe, zuletzt: tag ?? bisher.zuletzt },
+      },
     },
-    sticker,
+    sticker: mitSticker.sticker,
     stufe: wechsel,
-    pokal,
+    pokal: mitSticker.pokal,
   };
 }
 
@@ -105,5 +120,24 @@ export function ergaenzeStand(roh) {
     }
   }
 
-  return { version: 1, sterne, album: { seiten }, spiele, einstellungen };
+  const istTag = (t) => typeof t === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(t);
+  const ganz = (n) => Number.isInteger(n) && n >= 0;
+
+  const statistik = {};
+  if (roh.statistik && typeof roh.statistik === 'object' && !Array.isArray(roh.statistik)) {
+    for (const [id, s] of Object.entries(roh.statistik)) {
+      if (!s || typeof s !== 'object' || !ganz(s.runden) || !ganz(s.ohneHilfe) || s.ohneHilfe > s.runden * 5) continue;
+      statistik[id] = { runden: s.runden, ohneHilfe: s.ohneHilfe, zuletzt: istTag(s.zuletzt) ? s.zuletzt : null };
+    }
+  }
+
+  const r = roh.reise;
+  const reise = r && typeof r === 'object' && istTag(r.tag) && Array.isArray(r.spiele) && r.spiele.length === 3
+    && r.spiele.every(id => ALLE_SPIEL_IDS.includes(id)) && ganz(r.erledigt) && r.erledigt <= 3
+    ? { tag: r.tag, spiele: [...r.spiele], erledigt: r.erledigt } : null;
+
+  const serie = roh.serie && typeof roh.serie === 'object' && ganz(roh.serie.tage) && (roh.serie.tag === null || istTag(roh.serie.tag))
+    ? { tage: roh.serie.tage, tag: roh.serie.tag } : { tage: 0, tag: null };
+
+  return { version: 1, sterne, album: { seiten }, spiele, einstellungen, statistik, reise, serie };
 }

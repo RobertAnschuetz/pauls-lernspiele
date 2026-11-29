@@ -2,7 +2,7 @@
 // Geantwortet wird sofort aus dem Zwischenspeicher; im Hintergrund wird die Datei
 // aufgefrischt, sodass eine neue Fassung beim übernächsten Start da ist.
 // Wer Dateien hinzufügt oder entfernt, zählt VERSION hoch und pflegt DATEIEN.
-const VERSION = 'lernspiele-3';
+const VERSION = 'lernspiele-4';
 const DATEIEN = [
   './',
   'index.html',
@@ -15,11 +15,13 @@ const DATEIEN = [
   'js/ansicht/eltern.js',
   'js/ansicht/start.js',
   'js/kern/auswahl.js',
+  'js/kern/bereiche.js',
   'js/kern/daten.js',
   'js/kern/dom.js',
   'js/kern/formen.js',
   'js/kern/fortschritt.js',
   'js/kern/glyphen.js',
+  'js/kern/reise.js',
   'js/kern/rueckmeldung.js',
   'js/kern/runde.js',
   'js/kern/rundenlogik.js',
