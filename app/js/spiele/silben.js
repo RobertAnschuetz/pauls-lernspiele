@@ -9,8 +9,8 @@ import { wortkarte, eineRichtige, alleRichtigen, nur } from '../kern/auswahl.js'
 const WOERTER = ALLE.filter(w => !SILBEN_UNKLAR.includes(w.wort));
 const mitSilben = (n) => WOERTER.filter(w => w.silben === n);
 const ZAHLWORT = { 1: 'eine Silbe', 2: 'zwei Silben', 3: 'drei Silben', 4: 'vier Silben' };
-// „Ba-na-ne": mit Bindestrichen liest die Stimme die Silben getrennt.
-const geklatscht = (w) => w.teile.join('-');
+// „Ba, na, ne": Mit Kommas macht die Stimme zwischen den Silben eine Pause. Bindestriche liest sie als ein Wort.
+const geklatscht = (w) => w.teile.join(', ');
 const mitTeilen = (w) => ({ ...nur(w), teile: w.teile });
 
 function zaehle(stufe, zufall) {
@@ -19,7 +19,7 @@ function zaehle(stufe, zufall) {
   return {
     art: 'zaehle', ziel: mitTeilen(ziel), silben: ziel.silben, auswahl,
     ansage: `${ziel.wort}. Wie viele Silben hat ${ziel.wort}? Klatsche mit.`,
-    erklaerung: `${geklatscht(ziel)}. ${ZAHLWORT[ziel.silben]}.`,
+    erklaerung: `${geklatscht(ziel)}. Das ${ziel.silben === 1 ? 'ist' : 'sind'} ${ZAHLWORT[ziel.silben]}.`,
   };
 }
 
@@ -71,7 +71,7 @@ function zeige(aufgabe, flaeche, runde) {
     flaeche.append(el('div', 'spalte', [el('div', 'vorbild', bild(aufgabe.ziel.emoji)), platz, el('div', 'zahlenzeile', knoepfe)]));
     return {
       hilfe: eineRichtige(knoepfe, aufgabe.auswahl.indexOf(aufgabe.silben), runde, null,
-        aufgabe.auswahl.map(n => `Klatsche noch einmal mit: ${aufgabe.ziel.teile.join('-')}.`)),
+        aufgabe.auswahl.map(n => `Klatsche noch einmal mit: ${aufgabe.ziel.teile.join(', ')}.`)),
       erklaere: () => zeigeBoegen(platz, aufgabe.ziel.teile),
     };
   }

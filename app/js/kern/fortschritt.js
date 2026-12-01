@@ -17,6 +17,7 @@ export function leererStand() {
     reise: null, // Tagesreise: { tag, spiele: [id, id, id], erledigt }
     lernstand: { buchstaben: {}, zahlen: {} }, // je Buchstabe/Zahl: { kasten, r, f }
     gesehen: {}, // 'spiel:art' → true, sobald die Aufgabenart einmal vorgemacht wurde
+    sprache: { stimme: '', tempo: 0.85 }, // gewünschte Vorlesestimme ('' = beste verfügbare) und Tempo
   };
 }
 
@@ -150,10 +151,16 @@ export function ergaenzeStand(roh) {
     }
   }
 
+  const sprache = {
+    stimme: typeof roh.sprache?.stimme === 'string' && roh.sprache.stimme.length <= 120 ? roh.sprache.stimme : '',
+    tempo: typeof roh.sprache?.tempo === 'number' && roh.sprache.tempo >= 0.5 && roh.sprache.tempo <= 1.2 ? roh.sprache.tempo : 0.85,
+  };
+  if (typeof roh.sprache?.stimme === 'string' && roh.sprache.stimme.length > 120) sprache.tempo = 0.85;
+
   const gesehen = {};
   if (roh.gesehen && typeof roh.gesehen === 'object' && !Array.isArray(roh.gesehen)) {
     for (const [schluessel, wert] of Object.entries(roh.gesehen)) if (wert === true) gesehen[schluessel] = true;
   }
 
-  return { version: 1, sterne, album: { seiten }, spiele, einstellungen, statistik, reise, lernstand, gesehen };
+  return { version: 1, sterne, album: { seiten }, spiele, einstellungen, statistik, reise, lernstand, gesehen, sprache };
 }

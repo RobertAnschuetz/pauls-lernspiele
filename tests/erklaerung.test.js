@@ -31,7 +31,7 @@ test('jedes Wort ist in Sprechsilben zerlegt', () => {
   for (const w of WOERTER) {
     assert.ok(Array.isArray(w.teile), w.wort);
     assert.equal(w.teile.join(''), w.wort, w.wort);
-    assert.equal(w.teile.length, w.silben, `${w.wort}: ${w.teile.join('-')}`);
+    assert.equal(w.teile.length, w.silben, `${w.wort}: ${w.teile.join(', ')}`);
     for (const t of w.teile) assert.match(t, /[aeiouäöüyAEIOUÄÖÜ]/, `${w.wort}: Silbe ${t} ohne Vokal`);
   }
 });
@@ -91,9 +91,9 @@ test('reime: die Erklärung nennt das Reimpaar bzw. das Wort, das nicht passt', 
 
 test('silben: die Erklärung klatscht das Wort in Silben vor', () => {
   fuerAlle(silben, (a) => {
-    if (a.art === 'zaehle') { nennt(a, a.ziel.teile.join('-')); assert.equal(a.ziel.teile.length, a.silben); }
-    if (a.art === 'laenger') { nennt(a, a.links.teile.join('-')); nennt(a, a.rechts.teile.join('-')); }
-    if (a.art === 'alle') for (const i of a.treffer) nennt(a, a.auswahl[i].teile.join('-'));
+    if (a.art === 'zaehle') { nennt(a, a.ziel.teile.join(', ')); assert.equal(a.ziel.teile.length, a.silben); }
+    if (a.art === 'laenger') { nennt(a, a.links.teile.join(', ')); nennt(a, a.rechts.teile.join(', ')); }
+    if (a.art === 'alle') for (const i of a.treffer) nennt(a, a.auswahl[i].teile.join(', '));
   });
 });
 
@@ -161,4 +161,10 @@ test('wuerfel und zahlenreihe nennen ihre Aufgabenart, damit jede einmal vorgema
   const arten = (spiel) => { const m = new Set(); fuerAlle(spiel, a => m.add(a.art)); return [...m].sort(); };
   assert.deepEqual(arten(wuerfel), ['einer', 'zwei']);
   assert.deepEqual(arten(zahlenreihe), ['sprung', 'vor', 'zurueck']);
+});
+
+test('silben: Silben werden mit Pausen angesagt, nicht mit Bindestrichen (die liest die Stimme als ein Wort)', () => {
+  fuerAlle(silben, (a) => {
+    for (const satz of [a.erklaerung, ...(a.warum ?? [])]) assert.doesNotMatch(satz, /[a-zäöüß]-[a-zäöüß]/, satz);
+  });
 });

@@ -3,7 +3,7 @@ import { ladeStand, sichereStand } from './kern/speicher.js';
 import { erzeugeZufall } from './kern/zufall.js';
 import { starteRunde } from './kern/runde.js';
 import { setzeTon, weckeTon } from './kern/rueckmeldung.js';
-import { setzeVorlesen, sprich } from './kern/sprache.js';
+import { setzeVorlesen, setzeSprache, sprich } from './kern/sprache.js';
 import { heute, holeReise, reiseSchritt, auftragFuer } from './kern/reise.js';
 import { SPIELE } from './spiele/index.js';
 import { zeigeStart } from './ansicht/start.js';
@@ -19,6 +19,7 @@ function uebernimm(neu) {
   sichereStand(stand);
   setzeTon(stand.einstellungen.ton);
   setzeVorlesen(stand.einstellungen.vorlesen);
+  setzeSprache(stand.sprache);
 }
 
 const naechstesReisespiel = () => SPIELE.find(s => s.id === stand.reise?.spiele[stand.reise.erledigt]) ?? null;

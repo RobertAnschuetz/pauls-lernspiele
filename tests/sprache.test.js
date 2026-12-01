@@ -28,7 +28,7 @@ test('ohne deutsche Stimme wird trotzdem gesprochen, mit lang de-DE', () => {
   const a = s.letzte();
   assert.equal(a.text, 'Hallo Paul');
   assert.equal(a.lang, 'de-DE');
-  assert.equal(a.rate, 0.9);
+  assert.equal(a.rate, 0.85);
   assert.equal(a.voice, undefined);
 });
 
@@ -92,9 +92,9 @@ test('beiEnde kommt nach der geschätzten Sprechdauer, wenn das Gerät nichts me
   setzeVorlesen(true);
   let enden = 0;
   sprich('Maus und Mond', { beiEnde: () => enden++ }, synth(), Aeusserung);
-  t.mock.timers.tick(sprechdauer('Maus und Mond') - 1);
+  t.mock.timers.tick(sprechdauer('Maus und Mond') / 0.85 - 2);
   assert.equal(enden, 0);
-  t.mock.timers.tick(2);
+  t.mock.timers.tick(4);
   assert.equal(enden, 1);
 });
 
@@ -105,6 +105,6 @@ test('beiEnde kommt nie doppelt', (t) => {
   sprich('Hallo', { beiEnde: () => enden++ }, s, Aeusserung);
   s.letzte().onend();
   s.letzte().onerror();
-  t.mock.timers.tick(10000);
+  t.mock.timers.tick(30000);
   assert.equal(enden, 1);
 });

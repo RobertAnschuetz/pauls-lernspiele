@@ -4,6 +4,10 @@ import { SPIELE } from '../spiele/index.js';
 import { setzeStufe, setzeEinstellung, leererStand, HOECHSTE_STUFE } from '../kern/fortschritt.js';
 import { uebersicht } from '../kern/bereiche.js';
 import { einteilung } from '../kern/lernstand.js';
+import { deutscheStimmen, waehleStimme, istKunststimme, TEMPI } from '../kern/stimme.js';
+import { sprich } from '../kern/sprache.js';
+
+const PROBE = 'Hallo Paul. Maus und Mond fangen beide mit M an. Drei und zwei sind zusammen fünf.';
 
 const SCHALTER = [
   ['ton', 'Töne'],
@@ -101,6 +105,31 @@ export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
       }),
     ]);
 
+    // Stimme: die deutschen Stimmen des Geräts, die beste zuerst, jede mit Hörprobe.
+    const alleStimmen = globalThis.speechSynthesis?.getVoices?.() ?? [];
+    const stimmen = deutscheStimmen(alleStimmen);
+    const automatisch = waehleStimme(alleStimmen, '');
+    const setzeSprache = (teil) => setze({ ...stand, sprache: { ...stand.sprache, ...teil } });
+    const stimmzeile = (name, titel, zusatz) => {
+      const gewaehlt = stand.sprache.stimme === name;
+      return el('div', 'elternzeile', [
+        el('div', 'elterntext', [el('span', 'spielname', titel), ...(zusatz ? [el('span', 'spielangaben', zusatz)] : [])]),
+        el('div', 'stufenwahl', [
+          knopf('schalter', '▶ Probe', () => sprich(PROBE, { mitStimme: name })),
+          knopf(`schalter ${gewaehlt ? 'an' : ''}`, gewaehlt ? 'Gewählt' : 'Wählen', () => setzeSprache({ stimme: name })),
+        ]),
+      ]);
+    };
+    const stimmteil = [
+      el('p', 'elternhinweis', 'Klingt die Stimme blechern oder ist sie schwer zu verstehen? Auf dem iPad lassen sich bessere Stimmen laden: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch. Dort eine Stimme mit dem Zusatz „Erweitert" oder „Premium" laden, die App neu öffnen, hier mit „Probe" anhören und wählen.'),
+      stimmzeile('', 'Automatisch', automatisch ? `nimmt zurzeit: ${automatisch.name}` : 'auf diesem Gerät wurde keine deutsche Stimme gefunden'),
+      ...stimmen.map(s => stimmzeile(s.name, s.name, istKunststimme(s) ? 'klingt künstlich' : '')),
+      el('div', 'elternzeile', [
+        el('span', 'elterntext', 'Sprechtempo'),
+        el('div', 'stufenwahl', TEMPI.map(t => knopf(`schalter ${stand.sprache.tempo === t.wert ? 'an' : ''}`, t.name, () => setzeSprache({ tempo: t.wert })))),
+      ]),
+    ];
+
     inhalt.replaceChildren(
       el('h2', 'elterntitel', 'Was Paul schon kann'),
       el('p', 'elternhinweis', 'Grün sitzt sicher, gelb wird noch geübt, grau kam noch nicht dran. Was noch nicht sitzt, kommt in den Spielen häufiger vor; was sitzt, wird ab und zu wiederholt.'),
@@ -117,6 +146,7 @@ export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
       el('h2', 'elterntitel', 'Knobeln'),
       el('p', 'elternhinweis', 'Diese Spiele stammen aus den Rätselheften. Sie machen Spaß und schaden nicht, für die Schulvorbereitung zählen aber vor allem die Bereiche oben.'),
       ...bereiche.filter(b => !b.kern).flatMap(abschnitt),
+      el('h2', 'elterntitel', 'Stimme'), ...stimmteil,
       el('h2', 'elterntitel', 'Einstellungen'), ...schalter,
       el('h2', 'elterntitel', 'Zurücksetzen'), frage,
     );
@@ -128,4 +158,7 @@ export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
     inhalt,
   ]));
   male();
+  // Manche Geräte melden ihre Stimmen erst kurz nach dem Start.
+  const stimmenDa = () => { if (inhalt.isConnected) male(); else globalThis.speechSynthesis?.removeEventListener?.('voiceschanged', stimmenDa); };
+  globalThis.speechSynthesis?.addEventListener?.('voiceschanged', stimmenDa);
 }
