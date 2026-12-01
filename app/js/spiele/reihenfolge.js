@@ -2,7 +2,7 @@
 import { ABLAEUFE } from '../kern/daten.js';
 import { el, bild } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
-import { macheZiehbar } from '../kern/ziehen.js';
+import { macheZiehbar, tippZiele } from '../kern/ziehen.js';
 
 const ANZAHL = [3, 4, 5, 6, 7];
 const ARTEN = [['groesse', 'ablauf'], ['groesse', 'ablauf', 'zahlen'], ['groesse', 'ablauf', 'zahlen'], ['groesse', 'zahlen'], ['groesse', 'zahlen']];
@@ -52,6 +52,7 @@ function zeige(aufgabe, flaeche, runde) {
     return el('div', 'platz', stufe);
   });
   const offen = new Map();
+  const gruppe = { gewaehlt: null }; // fürs Antippen: erst die Karte, dann den Platz
 
   const elemente = aufgabe.karten.map((k) => {
     const inhalt = aufgabe.art === 'zahlen' ? el('span', 'kartenzahl', k.bild) : bild(k.bild);
@@ -59,9 +60,10 @@ function zeige(aufgabe, flaeche, runde) {
     const karte = el('div', 'ding ordnekarte', inhalt);
     offen.set(karte, k.rang);
     macheZiehbar(karte, {
+      gruppe,
       ziele: () => plaetze.filter(p => !p.classList.contains('belegt')),
       beiAblage(ziel) {
-        if (!ziel) return false;
+        if (!ziel || ziel.classList.contains('belegt')) return false;
         if (plaetze.indexOf(ziel) !== k.rang) { runde.fehler(karte); return false; }
         offen.delete(karte);
         karte.style.translate = '';
@@ -75,6 +77,7 @@ function zeige(aufgabe, flaeche, runde) {
     return karte;
   });
 
+  tippZiele(gruppe, plaetze);
   const feld = el('div', `sortierfeld ordnen n${n}`, [el('div', 'dinge', elemente), el('div', 'plaetze', plaetze)]);
   flaeche.append(feld);
   const erste = elemente[aufgabe.karten.findIndex(k => k.rang === 0)];

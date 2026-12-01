@@ -4,8 +4,8 @@
 export const BEREICHE = [
   { id: 'denken', name: 'Logisches Denken', symbol: '🧠', spiele: ['passtnicht', 'reihe', 'sudoku', 'sortieren', 'paare', 'reihenfolge'] },
   { id: 'sehen', name: 'Genau hinsehen', symbol: '👀', spiele: ['schatten', 'labyrinth', 'wege', 'formpuzzle', 'farben'] },
-  { id: 'sprache', kern: true, name: 'Sprache und Laute', symbol: '🗣️', spiele: ['anlaut', 'reime', 'silben'] },
-  { id: 'zahlen', kern: true, name: 'Zahlen und Rechnen', symbol: '🔢', spiele: ['zaehlen', 'wuerfel', 'zahlenreihe'] },
+  { id: 'sprache', kern: true, name: 'Sprache und Laute', symbol: '🗣️', spiele: ['buchstaben', 'anlaut', 'reime', 'silben'] },
+  { id: 'zahlen', kern: true, name: 'Zahlen und Rechnen', symbol: '🔢', spiele: ['zahlsymbole', 'zaehlen', 'wuerfel', 'zahlenreihe', 'messen'] },
   { id: 'merken', name: 'Merken', symbol: '💭', spiele: ['memory', 'nachtippen'] },
   { id: 'schreiben', kern: true, name: 'Schreiben', symbol: '✏️', spiele: ['nachfahren'] },
 ];

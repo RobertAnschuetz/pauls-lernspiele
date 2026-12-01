@@ -1,5 +1,15 @@
-// Alle Spiele in der Reihenfolge der Kacheln auf dem Startbildschirm.
-// Erst Denken und Hinsehen, dann Sprache, Zahlen, Merken und Schreiben.
+// Alle Spiele. Erst die Kernspiele (Buchstaben, Laute, Zahlen, Schreiben), dann die Knobelspiele.
+// Welche Spiele Kern sind, steht in kern/bereiche.js.
+import buchstaben from './buchstaben.js';
+import anlaut from './anlaut.js';
+import reime from './reime.js';
+import silben from './silben.js';
+import zahlsymbole from './zahlsymbole.js';
+import zaehlen from './zaehlen.js';
+import wuerfel from './wuerfel.js';
+import zahlenreihe from './zahlenreihe.js';
+import messen from './messen.js';
+import nachfahren from './nachfahren.js';
 import passtnicht from './passtnicht.js';
 import schatten from './schatten.js';
 import reihe from './reihe.js';
@@ -11,19 +21,10 @@ import paare from './paare.js';
 import reihenfolge from './reihenfolge.js';
 import formpuzzle from './formpuzzle.js';
 import farben from './farben.js';
-import anlaut from './anlaut.js';
-import reime from './reime.js';
-import silben from './silben.js';
-import zaehlen from './zaehlen.js';
-import wuerfel from './wuerfel.js';
-import zahlenreihe from './zahlenreihe.js';
 import memory from './memory.js';
 import nachtippen from './nachtippen.js';
-import nachfahren from './nachfahren.js';
 
 export const SPIELE = [
-  passtnicht, schatten, reihe, sudoku, labyrinth,
-  wege, sortieren, paare, reihenfolge, formpuzzle,
-  farben, anlaut, reime, silben, zaehlen,
-  wuerfel, zahlenreihe, memory, nachtippen, nachfahren,
+  buchstaben, anlaut, reime, silben, zahlsymbole, zaehlen, wuerfel, zahlenreihe, messen, nachfahren,
+  passtnicht, schatten, reihe, sudoku, labyrinth, wege, sortieren, paare, reihenfolge, formpuzzle, farben, memory, nachtippen,
 ];

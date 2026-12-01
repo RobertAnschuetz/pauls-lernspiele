@@ -121,4 +121,8 @@ function zeige(aufgabe, flaeche, runde) {
   };
 }
 
-export default { id: 'nachfahren', symbol: '✏️', farbe: '#f7c948', neueAufgabe, zeige };
+export default {
+  id: 'nachfahren', symbol: '✏️', farbe: '#f7c948', neueAufgabe, zeige,
+  // Das Glas zeigt Form und Strichfolge; die Hand übt erst mit dem Stift richtig.
+  nachRunde: 'Schreibe jetzt eines davon mit dem Stift auf Papier.',
+};

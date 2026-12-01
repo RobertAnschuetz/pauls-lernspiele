@@ -4,7 +4,7 @@ import { erzeugeZufall } from './kern/zufall.js';
 import { starteRunde } from './kern/runde.js';
 import { setzeTon, weckeTon } from './kern/rueckmeldung.js';
 import { setzeVorlesen } from './kern/sprache.js';
-import { heute, vortag, holeReise, reiseSchritt } from './kern/reise.js';
+import { heute, holeReise, reiseSchritt, auftragFuer } from './kern/reise.js';
 import { SPIELE } from './spiele/index.js';
 import { zeigeStart } from './ansicht/start.js';
 import { zeigeAlbum } from './ansicht/album.js';
@@ -31,8 +31,7 @@ function start() {
     spiel: runde,
     album: () => zeigeAlbum(buehne, stand, { zurueck: start }),
     eltern: () => zeigeEltern(buehne, stand, { geaendert: uebernimm, zurueck: start }),
-    // Die Serie zählt nur, solange sie heute oder gestern weitergeführt wurde.
-    reise: { ...stand.reise, tage: [heute(), vortag(heute())].includes(stand.serie.tag) ? stand.serie.tage : 0 },
+    reise: stand.reise,
     reiseWeiter: () => { const s = naechstesReisespiel(); if (s) runde(s); },
   });
 }
@@ -43,7 +42,12 @@ function runde(spiel) {
     zufall,
     tag: heute(),
     beiStand: uebernimm,
-    nachRunde: (st, id) => reiseSchritt(st, id, heute(), zufall),
+    nachRunde: (st, id) => {
+      const schritt = reiseSchritt(st, id, heute());
+      // Am Ende der Reise gibt es einen Auftrag für die echte Welt statt eines Weiter-Knopfs.
+      if (schritt.zusatz?.fertig) schritt.zusatz.auftrag = auftragFuer(schritt.stand.reise, zufall);
+      return schritt;
+    },
     beiEnde: (wohin) => {
       if (wohin === 'nochmal') return runde(spiel);
       // Stand der Endbildschirm über Nacht offen, gilt die Reise von gestern nicht mehr.

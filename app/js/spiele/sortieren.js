@@ -2,7 +2,7 @@
 import { SORTIER_THEMEN } from '../kern/daten.js';
 import { el, bild } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
-import { macheZiehbar } from '../kern/ziehen.js';
+import { macheZiehbar, tippZiele } from '../kern/ziehen.js';
 
 const ANZAHL = [4, 5, 6, 7, 8];
 
@@ -26,11 +26,13 @@ function zeige(aufgabe, flaeche, runde) {
   });
   const korbElemente = koerbe.map(k => k.korb);
   const offen = new Map();
+  const gruppe = { gewaehlt: null }; // fürs Antippen: erst das Ding, dann den Korb
 
   const dinge = aufgabe.dinge.map((d) => {
     const ding = el('div', 'ding', bild(d.emoji));
     offen.set(ding, d.korb);
     macheZiehbar(ding, {
+      gruppe,
       ziele: () => korbElemente,
       beiAblage(ziel) {
         if (!ziel) return false; // daneben losgelassen: kein Fehlversuch
@@ -46,6 +48,7 @@ function zeige(aufgabe, flaeche, runde) {
     return ding;
   });
 
+  tippZiele(gruppe, korbElemente);
   flaeche.append(el('div', 'sortierfeld', [
     el('div', 'dinge', dinge),
     el('div', 'koerbe', korbElemente),

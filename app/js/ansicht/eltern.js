@@ -1,22 +1,33 @@
-// Elternecke: Übersicht je Lernbereich, Stufen, Schalter, Zurücksetzen. Hier darf Text stehen.
+// Elternecke: was Paul schon kann, Übersicht je Lernbereich, Stufen, Hinweise, Schalter. Hier darf Text stehen.
 import { el, knopf } from '../kern/dom.js';
 import { SPIELE } from '../spiele/index.js';
 import { setzeStufe, setzeEinstellung, leererStand, HOECHSTE_STUFE } from '../kern/fortschritt.js';
 import { uebersicht } from '../kern/bereiche.js';
-import { heute, vortag } from '../kern/reise.js';
+import { einteilung } from '../kern/lernstand.js';
 
 const SCHALTER = [
   ['ton', 'Töne'],
-  ['vorlesen', 'Aufgaben vorlesen'],
-  ['punkte', 'Punkte unter den Ziffern'],
+  ['vorlesen', 'Aufgaben vorlesen und erklären'],
+  ['punkte', 'Punkte unter den Ziffern (Zählhilfe)'],
 ];
 const NAMEN = {
+  buchstaben: 'Buchstaben kennen', anlaut: 'Anlaute hören', reime: 'Reime', silben: 'Silben klatschen',
+  zahlsymbole: 'Zahlen kennen', zaehlen: 'Zählen und Rechnen', wuerfel: 'Würfelblick', zahlenreihe: 'Vorwärts und rückwärts zählen',
+  messen: 'Messen und Uhr', nachfahren: 'Nachfahren und Schreiben',
   passtnicht: 'Was passt nicht?', schatten: 'Schatten finden', reihe: 'Reihe fortsetzen', sudoku: 'Bilder-Sudoku',
-  zaehlen: 'Zählen und Rechnen', labyrinth: 'Labyrinth', wege: 'Verschlungene Wege', sortieren: 'Sortieren',
-  paare: 'Was gehört zusammen?', reihenfolge: 'Reihenfolge', formpuzzle: 'Formen', farben: 'Farben mischen',
-  anlaut: 'Anlaute und Buchstaben', reime: 'Reime', silben: 'Silben klatschen', wuerfel: 'Würfelblick',
-  zahlenreihe: 'Zahlenreihe', memory: 'Memory', nachtippen: 'Nachtippen', nachfahren: 'Nachfahren und Schreiben',
+  labyrinth: 'Labyrinth', wege: 'Verschlungene Wege', sortieren: 'Sortieren', paare: 'Was gehört zusammen?',
+  reihenfolge: 'Reihenfolge', formpuzzle: 'Formen', farben: 'Farben mischen', memory: 'Memory', nachtippen: 'Nachtippen',
 };
+// Kurz und so, wie es die Forschung zu Lern-Apps nahelegt.
+const HINWEISE = [
+  ['10 bis 20 Minuten am Tag reichen.', 'Die Tagesreise oben auf dem Startbildschirm ist dafür gedacht: drei kurze Spiele, dann ist Schluss.'],
+  ['Setzen Sie sich dazu.', 'Kinder lernen mit solchen Apps deutlich mehr, wenn ein Erwachsener daneben sitzt, nachfragt und mitredet.'],
+  ['Machen Sie den Auftrag am Ende.', 'Nach der Tagesreise nennt die App eine kleine Aufgabe für die echte Welt, zum Beispiel zusammen Äpfel zählen.'],
+  ['Nicht in der Stunde vor dem Schlafen.', 'Und nicht als Ersatz für Vorlesen, Malen und Draußenspielen.'],
+  ['Schreiben auch mit Stift auf Papier.', 'Das Nachfahren auf dem Glas zeigt Form und Strichfolge. Die Hand übt erst mit dem Stift richtig.'],
+];
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const ZAHLEN = Array.from({ length: 21 }, (_, i) => String(i));
 const datum = (tag) => (tag ? `${tag.slice(8, 10)}.${tag.slice(5, 7)}.` : '');
 
 function zeile(spiel, stand, setze) {
@@ -31,6 +42,16 @@ function zeile(spiel, stand, setze) {
   return el('div', `elternzeile ${spiel.hinweis ?? ''}`, [el('div', 'elterntext', text), el('div', 'stufenwahl', stufen)]);
 }
 
+// Felder für alle Buchstaben oder Zahlen: grün = sitzt, gelb = übt noch, grau = kam noch nicht dran.
+function koennenFeld(titel, lernstand, art, alle) {
+  const { sicher, uebt } = einteilung(lernstand, art, alle);
+  const felder = alle.map(d => el('span', `kannfeld ${sicher.includes(d) ? 'sicher' : uebt.includes(d) ? 'uebt' : 'neu'}`, d));
+  return el('div', 'koennen', [
+    el('div', 'koennentitel', `${titel}: ${sicher.length} von ${alle.length} sitzen sicher`),
+    el('div', 'kannfelder', felder),
+  ]);
+}
+
 export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
   const inhalt = el('div', 'elterninhalt rollbar');
   const setze = (neu) => { stand = neu; geaendert(stand); male(); };
@@ -42,23 +63,22 @@ export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
     const gespielt = alle.filter(s => s.runden > 0);
     const runden = alle.reduce((n, s) => n + s.runden, 0);
     const mitHilfe = alle.filter(s => s.hinweis === 'hilfe').map(s => NAMEN[s.id]);
-    const reise = `${stand.reise?.erledigt ?? 0} von 3`;
 
     const kacheln = el('div', 'kennzahlen', [
       ['Sterne', stand.sterne], ['Sticker', stand.album.seiten.reduce((n, s) => n + s.length, 0)],
       ['Runden', runden], ['Spiele ausprobiert', `${gespielt.length} von ${alle.length}`],
-      ['Tagesreise heute', reise], // Die Serie zählt nur, solange sie heute oder gestern weitergeführt wurde.
-      ['Tage in Folge', [heute(), vortag(heute())].includes(stand.serie.tag) ? stand.serie.tage : 0],
+      ['Tagesreise heute', `${stand.reise?.erledigt ?? 0} von 3`],
     ].map(([name, wert]) => el('div', 'kennzahl', [el('span', 'kennwert', String(wert)), el('span', 'kennname', name)])));
 
-    const abschnitte = bereiche.flatMap((b) => {
+    // Erst die Kernbereiche, dann das Knobeln.
+    const abschnitt = (b) => {
       const stufen = b.spiele.map(s => s.stufe);
       const mittel = (stufen.reduce((n, s) => n + s, 0) / stufen.length).toFixed(1).replace('.', ',');
       return [
         el('h3', 'bereichtitel', [el('span', 'emoji', b.symbol), ` ${b.name}`, el('span', 'bereichstufe', `Stufe im Schnitt ${mittel}`)]),
         ...b.spiele.map(s => zeile(s, stand, setze)),
       ];
-    });
+    };
 
     const schalter = SCHALTER.map(([name, text]) => {
       const an = stand.einstellungen[name];
@@ -69,7 +89,7 @@ export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
     });
 
     const frage = el('div', 'elternzeile', [
-      el('span', 'elterntext', 'Alle Sterne, Sticker, Stufen und die Statistik löschen'),
+      el('span', 'elterntext', 'Alle Sterne, Sticker, Stufen und den Lernstand löschen'),
       knopf('schalter warn', 'Zurücksetzen', () => {
         frage.replaceChildren(
           el('span', 'elterntext', 'Wirklich alles löschen? Das lässt sich nicht rückgängig machen.'),
@@ -82,11 +102,20 @@ export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
     ]);
 
     inhalt.replaceChildren(
+      el('h2', 'elterntitel', 'Was Paul schon kann'),
+      el('p', 'elternhinweis', 'Grün sitzt sicher, gelb wird noch geübt, grau kam noch nicht dran. Was noch nicht sitzt, kommt in den Spielen häufiger vor; was sitzt, wird ab und zu wiederholt.'),
+      koennenFeld('Buchstaben', stand.lernstand, 'buchstaben', ABC),
+      koennenFeld('Zahlen', stand.lernstand, 'zahlen', ZAHLEN),
       el('h2', 'elterntitel', 'Übersicht'), kacheln,
       ...(mitHilfe.length ? [el('p', 'elternhinweis warn', `Braucht oft Hilfe: ${mitHilfe.join(', ')}. Hier kann eine niedrigere Stufe oder gemeinsames Spielen helfen.`)] : []),
-      el('h2', 'elterntitel', 'Lernbereiche und Stufen'),
+      el('h2', 'elterntitel', 'So hilft die App am meisten'),
+      el('ul', 'tippliste', HINWEISE.map(([fett, rest]) => el('li', '', [el('strong', '', fett), ` ${rest}`]))),
+      el('h2', 'elterntitel', 'Lernen: Buchstaben, Laute, Zahlen, Schreiben'),
       el('p', 'elternhinweis', 'Stufe 1 ist leicht, Stufe 5 schwer. Die Stufe steigt von selbst: sofort nach einer Runde ganz ohne Hilfe, sonst nach drei guten Runden. Sie sinkt nach zwei Runden, in denen fast alles nur mit Hilfe ging. „Ohne Hilfe" zählt Aufgaben, die ohne Glühbirne und mit höchstens einem Fehlversuch gelöst wurden.'),
-      ...abschnitte,
+      ...bereiche.filter(b => b.kern).flatMap(abschnitt),
+      el('h2', 'elterntitel', 'Knobeln'),
+      el('p', 'elternhinweis', 'Diese Spiele stammen aus den Rätselheften. Sie machen Spaß und schaden nicht, für die Schulvorbereitung zählen aber vor allem die Bereiche oben.'),
+      ...bereiche.filter(b => !b.kern).flatMap(abschnitt),
       el('h2', 'elterntitel', 'Einstellungen'), ...schalter,
       el('h2', 'elterntitel', 'Zurücksetzen'), frage,
     );

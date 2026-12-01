@@ -2,7 +2,7 @@
 // Geantwortet wird sofort aus dem Zwischenspeicher; im Hintergrund wird die Datei
 // aufgefrischt, sodass eine neue Fassung beim übernächsten Start da ist.
 // Wer Dateien hinzufügt oder entfernt, zählt VERSION hoch und pflegt DATEIEN.
-const VERSION = 'lernspiele-6';
+const VERSION = 'lernspiele-7';
 const DATEIEN = [
   './',
   'index.html',
@@ -34,10 +34,12 @@ const DATEIEN = [
   'js/kern/zufall.js',
   'js/spiele/index.js',
   'js/spiele/anlaut.js',
+  'js/spiele/buchstaben.js',
   'js/spiele/farben.js',
   'js/spiele/formpuzzle.js',
   'js/spiele/labyrinth.js',
   'js/spiele/memory.js',
+  'js/spiele/messen.js',
   'js/spiele/nachfahren.js',
   'js/spiele/nachtippen.js',
   'js/spiele/paare.js',
@@ -52,7 +54,8 @@ const DATEIEN = [
   'js/spiele/wege.js',
   'js/spiele/wuerfel.js',
   'js/spiele/zaehlen.js',
-  'js/spiele/zahlenreihe.js'
+  'js/spiele/zahlenreihe.js',
+  'js/spiele/zahlsymbole.js'
 ];
 
 self.addEventListener('install', (ereignis) => {

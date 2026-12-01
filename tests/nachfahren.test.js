@@ -83,3 +83,22 @@ test('nachfahren: alle Ziffern und viele Buchstaben kommen dran', () => {
   assert.equal([...namen].filter(n => n.startsWith('ziffer:')).length, 10);
   assert.ok([...namen].filter(n => n.startsWith('buchstabe:')).length >= 24);
 });
+
+// ---------- Strichfolge wie in der Schule ----------
+test('5, 8, M, N und T beginnen oben; die 5 hat zwei Striche (erst Abstrich mit Bauch, dann Fahne)', () => {
+  const erster = (striche) => punkteVon(striche[0], 8)[0];
+  for (const [name, striche] of [['5', ZIFFERN[5]], ['8', ZIFFERN[8]], ['M', BUCHSTABEN_FORM.M], ['N', BUCHSTABEN_FORM.N], ['T', BUCHSTABEN_FORM.T]]) {
+    assert.ok(erster(striche)[1] < 50, `${name} beginnt bei y=${erster(striche)[1]}`);
+  }
+  assert.equal(ZIFFERN[5].length, 2);
+  const fahne = punkteVon(ZIFFERN[5][1], 8);
+  assert.ok(fahne.every(p => p[1] < 20), 'der zweite Strich der 5 ist die Fahne oben');
+  // T: erst der Abstrich (senkrecht), dann der Querstrich.
+  const abstrich = punkteVon(BUCHSTABEN_FORM.T[0], 8);
+  assert.ok(Math.abs(abstrich[0][0] - abstrich.at(-1)[0]) < 1);
+  // M und N: der erste Strich geht von oben nach unten.
+  for (const b of ['M', 'N']) {
+    const p = punkteVon(BUCHSTABEN_FORM[b][0], 8);
+    assert.ok(p.at(-1)[1] > p[0][1] + 80, `${b}: erster Strich ist ein Abstrich`);
+  }
+});

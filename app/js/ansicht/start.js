@@ -1,10 +1,11 @@
-// Startbildschirm: Sternezahl, Tagesreise, Album und eine Kachel je Spiel.
+// Startbildschirm: Sternezahl, Tagesreise, Album; oben die Kernspiele groß, darunter die Knobelspiele.
 import { el, knopf } from '../kern/dom.js';
 import { SPIELE } from '../spiele/index.js';
+import { bereichVon } from '../kern/bereiche.js';
 
 const HALTEDAUER = 3000;
 
-// reise: { spiele: [id, id, id], erledigt, tage } – die heutige Tagesreise und die Serie in Tagen.
+// reise: { spiele: [id, id, id], erledigt } – die heutige Tagesreise.
 export function zeigeStart(buehne, stand, { spiel, album, eltern, reise, reiseWeiter }) {
   const sterne = el('div', 'sternezahl', [el('span', 'emoji', '⭐'), el('span', 'zahl', String(stand.sterne))]);
 
@@ -21,13 +22,15 @@ export function zeigeStart(buehne, stand, { spiel, album, eltern, reise, reiseWe
   for (const ereignis of ['pointerup', 'pointerleave', 'pointercancel']) sterne.addEventListener(ereignis, abbruch);
 
   const offen = reise && reise.erledigt < reise.spiele.length;
-  const kacheln = SPIELE.map((s) => {
+  const kachel = (s) => {
     const k = knopf('kachel', el('span', 'emoji', s.symbol), () => spiel(s));
     k.style.setProperty('--farbe', s.farbe);
     // Die nächste Station der Reise ist auch in der Kachelwand markiert.
     if (offen && reise.spiele[reise.erledigt] === s.id) k.classList.add('reiseziel');
     return k;
-  });
+  };
+  const kern = SPIELE.filter(s => bereichVon(s.id)?.kern);
+  const knobel = SPIELE.filter(s => !bereichVon(s.id)?.kern);
 
   const kopf = [sterne];
   if (reise) {
@@ -40,14 +43,14 @@ export function zeigeStart(buehne, stand, { spiel, album, eltern, reise, reiseWe
       if (i) teile.push(el('span', 'reiseweg'));
       teile.push(station);
     });
-    teile.push(el('span', 'emoji reiseende', offen ? '▶️' : '🏆'));
-    if (reise.tage >= 2) teile.push(el('span', 'reiseserie', [el('span', 'emoji', '🔥'), String(reise.tage)]));
+    teile.push(el('span', 'emoji reiseende', offen ? '▶️' : '✅'));
     kopf.push(knopf(`reiseknopf ${offen ? '' : 'fertig'}`, teile, () => { if (offen) reiseWeiter(); }));
   }
   kopf.push(knopf('albumknopf', el('span', 'emoji', '📒'), album));
 
   buehne.replaceChildren(el('section', 'ansicht start', [
     el('header', 'startkopf', kopf),
-    el('div', 'kacheln', kacheln),
+    el('div', 'kacheln kern', kern.map(kachel)),
+    el('div', 'kacheln knobel', knobel.map(kachel)),
   ]));
 }
