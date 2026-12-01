@@ -15,7 +15,8 @@ export function leererStand() {
     einstellungen: { ton: true, vorlesen: true, punkte: true },
     statistik: {}, // je Spiel: { runden, ohneHilfe, zuletzt }
     reise: null, // Tagesreise: { tag, spiele: [id, id, id], erledigt }
-    serie: { tage: 0, tag: null }, // Tage hintereinander mit geschaffter Reise
+    lernstand: { buchstaben: {}, zahlen: {} }, // je Buchstabe/Zahl: { kasten, r, f }
+    gesehen: {}, // 'spiel:art' → true, sobald die Aufgabenart einmal vorgemacht wurde
   };
 }
 
@@ -136,8 +137,20 @@ export function ergaenzeStand(roh) {
     && r.spiele.every(id => ALLE_SPIEL_IDS.includes(id)) && ganz(r.erledigt) && r.erledigt <= 3
     ? { tag: r.tag, spiele: [...r.spiele], erledigt: r.erledigt } : null;
 
-  const serie = roh.serie && typeof roh.serie === 'object' && ganz(roh.serie.tage) && (roh.serie.tag === null || istTag(roh.serie.tag))
-    ? { tage: roh.serie.tage, tag: roh.serie.tag } : { tage: 0, tag: null };
+  const lernstand = { buchstaben: {}, zahlen: {} };
+  for (const art of Object.keys(lernstand)) {
+    const quelle = roh.lernstand?.[art];
+    if (!quelle || typeof quelle !== 'object' || Array.isArray(quelle)) continue;
+    for (const [ding, e] of Object.entries(quelle)) {
+      if (!e || typeof e !== 'object' || !ganz(e.kasten) || e.kasten > 3 || !ganz(e.r) || !ganz(e.f)) continue;
+      lernstand[art][ding] = { kasten: e.kasten, r: e.r, f: e.f };
+    }
+  }
 
-  return { version: 1, sterne, album: { seiten }, spiele, einstellungen, statistik, reise, serie };
+  const gesehen = {};
+  if (roh.gesehen && typeof roh.gesehen === 'object' && !Array.isArray(roh.gesehen)) {
+    for (const [schluessel, wert] of Object.entries(roh.gesehen)) if (wert === true) gesehen[schluessel] = true;
+  }
+
+  return { version: 1, sterne, album: { seiten }, spiele, einstellungen, statistik, reise, lernstand, gesehen };
 }

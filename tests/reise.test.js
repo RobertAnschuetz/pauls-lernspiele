@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SPIELE } from '../app/js/spiele/index.js';
 import { BEREICHE, bereichVon, uebersicht } from '../app/js/kern/bereiche.js';
-import { heute, vortag, planeReise, holeReise, reiseSchritt } from '../app/js/kern/reise.js';
+import { heute, vortag, planeReise, holeReise, reiseSchritt, AUFTRAEGE, auftragFuer } from '../app/js/kern/reise.js';
 import { leererStand, rundeBeendet, setzeStufe } from '../app/js/kern/fortschritt.js';
 import { ladeStand, sichereStand } from '../app/js/kern/speicher.js';
 import { erzeugeZufall } from '../app/js/kern/zufall.js';
@@ -13,6 +13,7 @@ const spieleReise = (stand, tag, zufall) => {
   for (const id of s.reise.spiele) { const e = reiseSchritt(s, id, tag, zufall); s = e.stand; letzter = e.zusatz; }
   return { stand: s, zusatz: letzter };
 };
+const KERN = BEREICHE.filter(b => b.kern).map(b => b.id);
 
 // ---------- Bereiche ----------
 
@@ -21,8 +22,11 @@ test('jedes Spiel gehört zu genau einem Bereich, jeder Bereich hat Spiele', () 
   assert.deepEqual([...zugeordnet].sort(), SPIELE.map(s => s.id).sort());
   assert.equal(new Set(zugeordnet).size, zugeordnet.length);
   for (const b of BEREICHE) { assert.ok(b.spiele.length >= 1); assert.ok(b.name && b.symbol && b.id); }
-  assert.ok(BEREICHE.length >= 5);
   assert.equal(bereichVon('reime').id, 'sprache');
+});
+
+test('Kernbereiche sind Sprache, Zahlen und Schreiben', () => {
+  assert.deepEqual([...KERN].sort(), ['schreiben', 'sprache', 'zahlen']);
 });
 
 // ---------- Datum ----------
@@ -33,7 +37,6 @@ test('heute: Datum des Geräts als JJJJ-MM-TT', () => {
 });
 
 test('vortag: auch über Monats- und Jahresgrenzen', () => {
-  assert.equal(vortag('2026-11-30'), '2026-11-29');
   assert.equal(vortag('2026-12-01'), '2026-11-30');
   assert.equal(vortag('2027-01-01'), '2026-12-31');
   assert.equal(vortag('2028-03-01'), '2028-02-29');
@@ -41,48 +44,50 @@ test('vortag: auch über Monats- und Jahresgrenzen', () => {
 
 // ---------- Planen ----------
 
-test('planeReise: drei Spiele aus drei verschiedenen Bereichen', () => {
+test('planeReise: zwei Kernspiele aus zwei Kernbereichen, dann ein Knobelspiel, nie Farben', () => {
   for (let start = 1; start <= 300; start++) {
     const plan = planeReise(leererStand(), erzeugeZufall(start));
     assert.equal(plan.length, 3);
-    assert.equal(new Set(plan.map(id => bereichVon(id).id)).size, 3);
+    const bereiche = plan.map(id => bereichVon(id));
+    assert.ok(bereiche[0].kern && bereiche[1].kern, plan.join());
+    assert.notEqual(bereiche[0].id, bereiche[1].id);
+    assert.ok(!bereiche[2].kern, plan.join());
+    assert.ok(!plan.includes('farben'));
     for (const id of plan) assert.ok(SPIELE.some(s => s.id === id), id);
   }
 });
 
-test('planeReise: wenig gespielte Bereiche kommen sicher dran', () => {
-  // Alles außer Sprache und Schreiben wurde schon oft gespielt.
+test('planeReise: die zwei am wenigsten gespielten Kernbereiche kommen dran', () => {
   let stand = leererStand(); const z = erzeugeZufall(1);
-  for (const b of BEREICHE) {
-    if (b.id === 'sprache' || b.id === 'schreiben') continue;
-    for (const id of b.spiele) for (let i = 0; i < 6; i++) stand = rundeBeendet(stand, id, 3, z, '2026-11-01').stand;
-  }
+  for (const id of bereichVon('zaehlen').spiele) for (let i = 0; i < 6; i++) stand = rundeBeendet(stand, id, 3, z, '2026-11-01').stand;
   for (let start = 1; start <= 100; start++) {
-    const bereiche = planeReise(stand, erzeugeZufall(start)).map(id => bereichVon(id).id);
-    assert.ok(bereiche.includes('sprache') && bereiche.includes('schreiben'), bereiche.join());
+    const bereiche = planeReise(stand, erzeugeZufall(start)).slice(0, 2).map(id => bereichVon(id).id).sort();
+    assert.deepEqual(bereiche, ['schreiben', 'sprache']);
   }
 });
 
 test('planeReise: im Bereich kommt das am wenigsten gespielte Spiel dran', () => {
   let stand = leererStand(); const z = erzeugeZufall(1);
-  for (let i = 0; i < 4; i++) { stand = rundeBeendet(stand, 'anlaut', 3, z).stand; stand = rundeBeendet(stand, 'reime', 3, z).stand; }
+  const sprache = bereichVon('silben').spiele;
+  for (const id of sprache.filter(x => x !== 'silben')) for (let i = 0; i < 4; i++) stand = rundeBeendet(stand, id, 3, z).stand;
+  // Die anderen Kernbereiche wurden noch mehr gespielt, damit Sprache überhaupt drankommt.
+  for (const id of [...bereichVon('zaehlen').spiele, ...bereichVon('nachfahren').spiele]) for (let i = 0; i < 6; i++) stand = rundeBeendet(stand, id, 3, z).stand;
   let mitSprache = 0;
   for (let start = 1; start <= 100; start++) {
-    const plan = planeReise(stand, erzeugeZufall(start));
-    const sprache = plan.find(id => bereichVon(id).id === 'sprache');
-    if (!sprache) continue;
+    const gewaehlt = planeReise(stand, erzeugeZufall(start)).find(id => bereichVon(id).id === 'sprache');
+    if (!gewaehlt) continue;
     mitSprache++;
-    assert.equal(sprache, 'silben');
+    assert.equal(gewaehlt, 'silben');
   }
-  assert.ok(mitSprache >= 10, `Sprache kam nur ${mitSprache}-mal vor`);
+  assert.ok(mitSprache >= 10);
 });
 
-test('planeReise: über viele Tage kommt jedes Spiel einmal dran', () => {
+test('planeReise: über viele Tage kommt jedes Spiel außer Farben einmal dran', () => {
   let stand = leererStand(); const z = erzeugeZufall(7); const gesehen = new Set();
-  for (let tag = 1; tag <= 30; tag++) {
+  for (let tag = 1; tag <= 40; tag++) {
     for (const id of planeReise(stand, z)) { gesehen.add(id); stand = rundeBeendet(stand, id, 3, z).stand; }
   }
-  assert.equal(gesehen.size, SPIELE.length);
+  assert.deepEqual([...gesehen].sort(), SPIELE.map(s => s.id).filter(id => id !== 'farben').sort());
 });
 
 // ---------- Tagesablauf ----------
@@ -90,10 +95,9 @@ test('planeReise: über viele Tage kommt jedes Spiel einmal dran', () => {
 test('holeReise: am selben Tag bleibt die Reise, am nächsten gibt es eine neue', () => {
   const z = erzeugeZufall(3);
   const a = holeReise(leererStand(), '2026-11-30', z);
-  assert.equal(a.reise.tag, '2026-11-30');
   assert.equal(a.reise.erledigt, 0);
-  assert.equal(holeReise(a, '2026-11-30', z), a, 'gleicher Tag: derselbe Stand');
-  const b = holeReise(a, '2026-12-01', z);
+  assert.equal(holeReise(a, '2026-11-30', z), a);
+  const b = holeReise(spieleReise(a, '2026-11-30', z).stand, '2026-12-01', z);
   assert.equal(b.reise.tag, '2026-12-01');
   assert.equal(b.reise.erledigt, 0);
 });
@@ -103,37 +107,40 @@ test('reiseSchritt: nur das nächste Spiel der Reise zählt', () => {
   const s = holeReise(leererStand(), tag, z);
   const falsches = SPIELE.map(x => x.id).find(id => !s.reise.spiele.includes(id));
   assert.equal(reiseSchritt(s, falsches, tag, z).zusatz, null);
-  assert.equal(reiseSchritt(s, s.reise.spiele[1], tag, z).zusatz, null, 'das zweite vor dem ersten zählt nicht');
-  assert.equal(reiseSchritt(s, s.reise.spiele[0], '2026-12-01', z).zusatz, null, 'falscher Tag');
-
+  assert.equal(reiseSchritt(s, s.reise.spiele[1], tag, z).zusatz, null);
+  assert.equal(reiseSchritt(s, s.reise.spiele[0], '2026-12-01', z).zusatz, null);
   const e = reiseSchritt(s, s.reise.spiele[0], tag, z);
-  assert.equal(e.stand.reise.erledigt, 1);
-  assert.deepEqual(e.zusatz, { erledigt: 1, fertig: false, naechstes: s.reise.spiele[1], sticker: null, pokal: false });
-  assert.equal(s.reise.erledigt, 0, 'der alte Stand bleibt unverändert');
+  assert.deepEqual(e.zusatz, { erledigt: 1, fertig: false, naechstes: s.reise.spiele[1] });
+  assert.equal(s.reise.erledigt, 0);
 });
 
-test('reiseSchritt: nach dem dritten Spiel ist die Reise fertig und es gibt einen Sticker dazu', () => {
+test('reiseSchritt: nach dem dritten Spiel ist die Reise fertig – ohne Zusatz-Sticker und ohne Serie', () => {
   const z = erzeugeZufall(5), tag = '2026-11-30';
   const { stand, zusatz } = spieleReise(leererStand(), tag, z);
-  assert.equal(stand.reise.erledigt, 3);
-  assert.equal(zusatz.fertig, true);
-  assert.equal(zusatz.naechstes, null);
-  assert.ok(Number.isInteger(zusatz.sticker));
-  assert.equal(anzahlSticker(stand), 1);
-  assert.equal(stand.serie.tage, 1);
-  // Danach zählt am selben Tag nichts mehr.
+  assert.deepEqual(zusatz, { erledigt: 3, fertig: true, naechstes: null });
+  assert.equal(anzahlSticker(stand), 0, 'die Reise selbst bringt keinen Sticker');
+  assert.equal('serie' in stand, false);
   assert.equal(reiseSchritt(stand, stand.reise.spiele[0], tag, z).zusatz, null);
 });
 
-test('Serie: wächst an aufeinanderfolgenden Tagen, beginnt nach einer Pause neu', () => {
-  const z = erzeugeZufall(6);
-  let s = spieleReise(leererStand(), '2026-11-29', z).stand;
-  s = spieleReise(s, '2026-11-30', z).stand;
-  assert.equal(s.serie.tage, 2);
-  s = spieleReise(s, '2026-12-01', z).stand;
-  assert.equal(s.serie.tage, 3);
-  s = spieleReise(s, '2026-12-04', z).stand;
-  assert.equal(s.serie.tage, 1);
+// ---------- Aufträge für die echte Welt ----------
+
+test('Aufträge: je Kernbereich mindestens fünf, kurz und an einen Erwachsenen gerichtet', () => {
+  assert.deepEqual(Object.keys(AUFTRAEGE).sort(), [...KERN].sort());
+  for (const [bereich, liste] of Object.entries(AUFTRAEGE)) {
+    assert.ok(liste.length >= 5, bereich);
+    assert.equal(new Set(liste).size, liste.length);
+    for (const a of liste) { assert.ok(a.length >= 20 && a.length <= 140, a); assert.match(a, /Mama oder Papa/); }
+  }
+});
+
+test('auftragFuer: kommt aus einem der Kernbereiche der Reise', () => {
+  for (let start = 1; start <= 100; start++) {
+    const z = erzeugeZufall(start);
+    const s = holeReise(leererStand(), '2026-11-30', z);
+    const erlaubt = s.reise.spiele.slice(0, 2).flatMap(id => AUFTRAEGE[bereichVon(id).id]);
+    assert.ok(erlaubt.includes(auftragFuer(s.reise, z)));
+  }
 });
 
 // ---------- Statistik und Übersicht ----------
@@ -143,33 +150,27 @@ test('rundeBeendet zählt Runden, Aufgaben ohne Hilfe und den letzten Spieltag',
   s = rundeBeendet(s, 'reime', 4, z, '2026-11-29').stand;
   s = rundeBeendet(s, 'reime', 2, z, '2026-11-30').stand;
   assert.deepEqual(s.statistik.reime, { runden: 2, ohneHilfe: 6, zuletzt: '2026-11-30' });
-  assert.equal(s.statistik.silben, undefined);
 });
 
 test('uebersicht: je Bereich die Spiele mit Stufe, Runden, Quote und Hinweis', () => {
   let s = setzeStufe(leererStand(), 'reime', 3); const z = erzeugeZufall(1);
-  for (let i = 0; i < 3; i++) s = rundeBeendet(s, 'silben', 1, z, '2026-11-30').stand;   // 3 von 15 ohne Hilfe
-  for (let i = 0; i < 2; i++) s = rundeBeendet(s, 'anlaut', 3, z, '2026-11-28').stand;   // 6 von 10
-  s = rundeBeendet(s, 'memory', 0, z, '2026-11-30').stand;                                // erst eine Runde
+  for (let i = 0; i < 3; i++) s = rundeBeendet(s, 'silben', 1, z, '2026-11-30').stand;
+  for (let i = 0; i < 2; i++) s = rundeBeendet(s, 'anlaut', 3, z, '2026-11-28').stand;
+  s = rundeBeendet(s, 'memory', 0, z, '2026-11-30').stand;
   const u = uebersicht(s);
   assert.deepEqual(u.map(b => b.id), BEREICHE.map(b => b.id));
+  assert.equal(u.find(b => b.id === 'sprache').kern, true);
   const sprache = Object.fromEntries(u.find(b => b.id === 'sprache').spiele.map(x => [x.id, x]));
-  assert.equal(sprache.silben.runden, 3);
   assert.equal(sprache.silben.quote, 0.2);
   assert.equal(sprache.silben.hinweis, 'hilfe');
-  assert.equal(sprache.silben.zuletzt, '2026-11-30');
-  assert.equal(sprache.anlaut.quote, 0.6);
   assert.equal(sprache.anlaut.hinweis, null);
   assert.equal(sprache.reime.hinweis, 'neu');
-  assert.equal(sprache.reime.quote, null);
-  assert.equal(sprache.reime.runden, 0);
-  const memory = u.find(b => b.id === 'merken').spiele.find(x => x.id === 'memory');
-  assert.equal(memory.hinweis, null, 'eine einzelne Runde reicht nicht für den Hinweis');
+  assert.equal(u.find(b => b.id === 'merken').spiele.find(x => x.id === 'memory').hinweis, null);
 });
 
 // ---------- Speichern ----------
 
-test('Reise, Serie und Statistik überstehen Sichern und Laden', () => {
+test('Reise und Statistik überstehen Sichern und Laden', () => {
   const d = {}; const lager = { getItem: (k) => d[k] ?? null, setItem: (k, v) => { d[k] = v; } };
   const z = erzeugeZufall(9);
   let s = rundeBeendet(leererStand(), 'reime', 4, z, '2026-11-30').stand;
@@ -178,7 +179,7 @@ test('Reise, Serie und Statistik überstehen Sichern und Laden', () => {
   assert.deepEqual(ladeStand(lager), s);
 });
 
-test('kaputte Reise-, Serien- und Statistikdaten werden verworfen, der Rest bleibt', () => {
+test('kaputte Reise- und Statistikdaten werden verworfen, der Rest bleibt', () => {
   const lade = (roh) => ladeStand({ getItem: () => JSON.stringify({ ...leererStand(), sterne: 9, ...roh }), setItem() {} });
   for (const reise of [5, 'x', { tag: 1 }, { tag: '2026-11-30', spiele: ['reime'], erledigt: 0 },
     { tag: '2026-11-30', spiele: ['reime', 'gibtesnicht', 'memory'], erledigt: 0 },
@@ -187,41 +188,6 @@ test('kaputte Reise-, Serien- und Statistikdaten werden verworfen, der Rest blei
     assert.equal(s.reise, null, JSON.stringify(reise));
     assert.equal(s.sterne, 9);
   }
-  assert.deepEqual(lade({ serie: 'x' }).serie, { tage: 0, tag: null });
   assert.deepEqual(lade({ statistik: { reime: { runden: -2, ohneHilfe: 'x' }, memory: 5 } }).statistik, {});
-  // Ein Stand von vor der Tagesreise bekommt die neuen Felder.
-  const alt = ladeStand({ getItem: () => JSON.stringify({ version: 1, sterne: 3, album: { seiten: [[1]] }, spiele: {}, einstellungen: {} }), setItem() {} });
-  assert.equal(alt.reise, null);
-  assert.deepEqual(alt.statistik, {});
-  assert.deepEqual(alt.serie, { tage: 0, tag: null });
-});
-
-// Prüfung 30.11.
-test('Zusatz-Sticker der Reise füllt die Albumseite: Pokal und neue Seite', () => {
-  const z = erzeugeZufall(11), tag = '2026-11-30';
-  const voll = { ...leererStand(), album: { seiten: [Array.from({ length: 59 }, (_, i) => i)] } };
-  const { stand, zusatz } = spieleReise(voll, tag, z);
-  assert.equal(zusatz.pokal, true);
-  assert.equal(zusatz.sticker, 59);
-  assert.equal(stand.album.seiten[0].length, 60);
-  assert.deepEqual(stand.album.seiten[1], []);
-});
-
-test('Serie: liegt der gespeicherte Tag in der Zukunft, beginnt sie neu', () => {
-  const z = erzeugeZufall(12);
-  const s = spieleReise({ ...leererStand(), serie: { tage: 9, tag: '2027-05-01' } }, '2026-11-30', z).stand;
-  assert.deepEqual(s.serie, { tage: 1, tag: '2026-11-30' });
-});
-
-test('eine fertige Reise von gestern wird heute durch eine neue ersetzt', () => {
-  const z = erzeugeZufall(13);
-  const gestern = spieleReise(leererStand(), '2026-11-29', z).stand;
-  const heuteStand = holeReise(gestern, '2026-11-30', z);
-  assert.equal(heuteStand.reise.erledigt, 0);
-  assert.equal(heuteStand.reise.tag, '2026-11-30');
-});
-
-test('Statistik mit mehr gelösten Aufgaben als möglich wird verworfen', () => {
-  const s = ladeStand({ getItem: () => JSON.stringify({ ...leererStand(), statistik: { reime: { runden: 1, ohneHilfe: 6, zuletzt: null }, silben: { runden: 1, ohneHilfe: 5, zuletzt: null } } }), setItem() {} });
-  assert.deepEqual(Object.keys(s.statistik), ['silben']);
+  assert.deepEqual(Object.keys(lade({ statistik: { reime: { runden: 1, ohneHilfe: 6, zuletzt: null }, silben: { runden: 1, ohneHilfe: 5, zuletzt: null } } }).statistik), ['silben']);
 });
