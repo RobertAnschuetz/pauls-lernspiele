@@ -28,6 +28,7 @@ const DATEIEN = [
   'js/kern/rundenlogik.js',
   'js/kern/speicher.js',
   'js/kern/sprache.js',
+  'js/kern/sprechen.js',
   'js/kern/woerter.js',
   'js/kern/ziehen.js',
   'js/kern/zufall.js',

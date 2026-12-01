@@ -1,14 +1,9 @@
 // Spiel 20: Nachfahren. Linien, Figuren, Ziffern und Buchstaben mit dem Finger schreiben.
 import { el } from '../kern/dom.js';
+import { zahlwort, WIE } from '../kern/sprechen.js';
 import { LINIEN, FORMEN_SPUR, ZIFFERN, BUCHSTABEN_FORM, punkteVon, BREITE, HOEHE } from '../kern/glyphen.js';
 
 const RAND = 10;
-const ZAHLWORT = ['Null', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun'];
-const WIE = {
-  A: 'Apfel', B: 'Ball', C: 'Clown', D: 'Dino', E: 'Ente', F: 'Fisch', G: 'Giraffe', H: 'Haus', I: 'Igel', J: 'Jacke',
-  K: 'Katze', L: 'Löwe', M: 'Maus', N: 'Nase', O: 'Ohr', P: 'Pizza', Q: 'Quark', R: 'Rakete', S: 'Sonne', T: 'Tiger',
-  U: 'Uhr', V: 'Vogel', W: 'Wal', X: 'Xylofon', Y: 'Yak', Z: 'Zebra',
-};
 const SAETZE = { linie: LINIEN, form: FORMEN_SPUR, ziffer: ZIFFERN, buchstabe: BUCHSTABEN_FORM };
 const ARTEN = [['linie'], ['form'], ['ziffer'], ['buchstabe'], ['ziffer', 'buchstabe']];
 
@@ -34,7 +29,7 @@ function neueAufgabe(stufe, zufall) {
   const striche = SAETZE[art][name].map(pfad => punkteVon(pfad, 6).map(p => p.map(z => Math.round(z * 10) / 10)));
   const streng = stufe === 5;
   let ansage = 'Fahre die Linie mit dem Finger nach. Folge dem grünen Punkt.';
-  if (art === 'ziffer') ansage = `Das ist die ${ZAHLWORT[Number(name)]}. Schreibe sie mit dem Finger nach.`;
+  if (art === 'ziffer') ansage = `Das ist die ${zahlwort(Number(name))}. Schreibe sie mit dem Finger nach.`;
   if (art === 'buchstabe') ansage = `Das ist ein ${name} wie ${WIE[name]}. Schreibe es mit dem Finger nach.`;
   if (streng) ansage += ' Setze den Finger bei jedem Strich erst am Ende ab.';
   return { art, name, striche, streng, ansage };

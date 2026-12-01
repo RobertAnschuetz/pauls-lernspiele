@@ -45,7 +45,19 @@ const ROH = [
   ['🏺', 'Vase', 'V', 2, 'hase'],
 ];
 
-export const WOERTER = ROH.map(([emoji, wort, anlaut, silben, reim = null]) => ({ emoji, wort, anlaut, silben, reim }));
+// Mehrsilbige Wörter in Sprechsilben. Einsilbige stehen nicht in der Liste.
+const TRENNUNG = Object.fromEntries((
+  'Me-lo-ne Hams-ter Ha-se Ho-se Ho-nig Ham-mer Hub-schrau-ber Fe-der Feu-er Fahr-rad Flie-ge Fla-sche Flug-zeug '
+  + 'Ap-fel Af-fe A-na-nas An-ker Au-to Au-ge Ba-na-ne Bir-ne Blu-me Bie-ne Bre-zel En-te E-le-fant Erd-bee-re Eu-le '
+  + 'Kat-ze Kro-ne Ker-ze Ku-chen Kä-se Kir-sche Kro-ko-dil Kan-ne Kran-ken-wa-gen Lö-we Lam-pe Lei-ter Löf-fel Luft-bal-lon '
+  + 'Ro-se Ra-ke-te Ro-bo-ter Re-gen-bo-gen Re-gen-schirm Son-ne So-cke Schlan-ge Schmet-ter-ling Schne-cke Sche-re Schlüs-sel '
+  + 'Scho-ko-la-de Schild-krö-te Schnee-mann Ti-ger To-ma-te Trom-mel Trom-pe-te Trak-tor Tas-se Ted-dy Tan-ne Ta-sche Tat-ze '
+  + 'Ta-schen-lam-pe Piz-za Pin-gu-in Pan-da Pa-pa-gei Pfan-ne Wol-ke Wür-fel Wan-ne Gi-raf-fe Gi-tar-re Ge-schenk Glo-cke Gur-ke '
+  + 'Ze-bra Zi-tro-ne Zie-ge Zwie-bel O-ran-ge Ok-to-pus Na-se Na-del Di-no Do-nut Del-fin Do-se Va-se'
+).split(' ').map(w => [w.replaceAll('-', ''), w.split('-')]));
+
+export const WOERTER = ROH.map(([emoji, wort, anlaut, silben, reim = null]) =>
+  ({ emoji, wort, anlaut, silben, reim, teile: TRENNUNG[wort] ?? [wort] }));
 
 export const reimgruppe = (name) => WOERTER.filter(w => w.reim === name);
 export const REIMGRUPPEN = [...new Set(WOERTER.map(w => w.reim).filter(Boolean))];
