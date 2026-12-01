@@ -1,5 +1,5 @@
 // Spiel: Buchstaben. Buchstaben hören und finden, Bild zum Buchstaben, groß und klein.
-import { WOERTER, BUCHSTABEN, klingenAehnlich } from '../kern/woerter.js';
+import { WOERTER, BUCHSTABEN, klingenAehnlich, faengtAn } from '../kern/woerter.js';
 import { WIE, aufzaehlung } from '../kern/sprechen.js';
 import { waehle } from '../kern/lernstand.js';
 import { el } from '../kern/dom.js';
@@ -46,7 +46,7 @@ function bild(zufall, lernstand) {
     art: 'bild', buchstabe: b, auswahl: auswahl.map(nur), richtig,
     ansage: `Das ist ein ${b} . Welches Bild fängt mit ${b} an? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
     erklaerung: `${passend.wort} fängt mit ${b} an.`,
-    warum: auswahl.map(w => `${w.wort} fängt mit ${w.anlaut} an.`),
+    warum: auswahl.map(faengtAn),
     lernt: { art: 'buchstaben', ding: b },
   };
 }
@@ -67,7 +67,8 @@ function klein(zufall, lernstand, nurHoeren) {
     ansage: nurHoeren ? `Wo ist das kleine ${b} ? ${b} wie ${WIE[b]}.` : `Das ist das große ${b} wie ${WIE[b]}. Wo ist das kleine ${b} ?`,
     erklaerung: `Das ist das kleine ${b} . Das große ${b} und das kleine ${b} gehören zusammen.`,
     warum: auswahl.map(x => `Das ist ein kleines ${x.toUpperCase()} .`),
-    lernt: { art: 'buchstaben', ding: b },
+    // Groß und Klein nur der Form nach zuzuordnen (C und c) zeigt nicht, ob das Kind den Buchstaben kennt.
+    ...(nurHoeren ? { lernt: { art: 'buchstaben', ding: b } } : {}),
   };
 }
 

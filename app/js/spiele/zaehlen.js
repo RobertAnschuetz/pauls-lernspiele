@@ -2,7 +2,7 @@
 import { el, bild } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
 import { zahlKnopf } from '../kern/formen.js';
-import { zahlwort } from '../kern/sprechen.js';
+import { zahlwort, zahl, esSind, sind } from '../kern/sprechen.js';
 
 const DINGE = ['🍎', '🐑', '⭐', '🐟', '🚗', '🎈', '🌼', '🐞', '⚽', '🍓'];
 const LAUT_ZAEHLEN_BIS = 12; // darüber wäre das Vorzählen zu lang
@@ -20,8 +20,7 @@ function zaehle(zufall, min, max) {
   return {
     art: 'zaehle', emoji: zufall.wahl(DINGE), anzahl, auswahl: auswahlUm(anzahl, 1, max, zufall),
     ansage: 'Wie viele sind es? Zähle und tippe die Zahl an.',
-    erklaerung: anzahl <= LAUT_ZAEHLEN_BIS ? `${vorgezaehlt(anzahl)}. Es sind ${zahlwort(anzahl)}.` : `Es sind ${zahlwort(anzahl)}.`,
-    lernt: { art: 'zahlen', ding: String(anzahl) },
+    erklaerung: anzahl <= LAUT_ZAEHLEN_BIS ? `${vorgezaehlt(anzahl)}. ${esSind(anzahl)}.` : `${esSind(anzahl)}.`,
   };
 }
 
@@ -37,7 +36,7 @@ function mehr(zufall, min, max, hoechsterUnterschied) {
     rechts: { emoji: b, anzahl: rechts },
     richtig: grossLinks ? 'links' : 'rechts',
     ansage: 'Wo sind mehr? Tippe die Seite an, auf der mehr sind.',
-    erklaerung: `Links sind ${zahlwort(links)}, rechts sind ${zahlwort(rechts)}. ${zahlwort(gross)} ist mehr als ${zahlwort(klein)}.`,
+    erklaerung: `Links ${sind(links)}, rechts ${sind(rechts)}. ${zahlwort(gross)} ist mehr als ${zahl(klein)}.`,
   };
 }
 
@@ -46,8 +45,7 @@ function plus(zufall) {
   return {
     art: 'plus', emoji: zufall.wahl(DINGE), a, b, ergebnis: a + b, auswahl: auswahlUm(a + b, 1, 12, zufall),
     ansage: 'Wie viele sind es zusammen?',
-    erklaerung: `${zahlwort(a)} und ${zahlwort(b)} sind zusammen ${zahlwort(a + b)}.`,
-    lernt: { art: 'zahlen', ding: String(a + b) },
+    erklaerung: `${zahlwort(a)} und ${zahl(b)} sind zusammen ${zahl(a + b)}.`,
   };
 }
 
@@ -56,8 +54,7 @@ function minus(zufall) {
   return {
     art: 'minus', emoji: zufall.wahl(DINGE), a, b, ergebnis: a - b, auswahl: auswahlUm(a - b, 0, 10, zufall),
     ansage: 'Einige gehen weg. Wie viele bleiben übrig?',
-    erklaerung: `Es waren ${zahlwort(a)}. ${zahlwort(b)} gehen weg. Es bleiben ${zahlwort(a - b)}.`,
-    lernt: { art: 'zahlen', ding: String(a - b) },
+    erklaerung: `Es waren ${zahl(a)}. ${b === 1 ? 'Eins geht' : `${zahlwort(b)} gehen`} weg. ${a - b === 0 ? 'Es bleibt keins' : a - b === 1 ? 'Es bleibt eins' : `Es bleiben ${zahl(a - b)}`}.`,
   };
 }
 

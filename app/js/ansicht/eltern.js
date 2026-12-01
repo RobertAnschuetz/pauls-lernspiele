@@ -108,6 +108,7 @@ export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
       koennenFeld('Zahlen', stand.lernstand, 'zahlen', ZAHLEN),
       el('h2', 'elterntitel', 'Übersicht'), kacheln,
       ...(mitHilfe.length ? [el('p', 'elternhinweis warn', `Braucht oft Hilfe: ${mitHilfe.join(', ')}. Hier kann eine niedrigere Stufe oder gemeinsames Spielen helfen.`)] : []),
+      ...(stand.reise?.auftrag ? [el('p', 'elternhinweis auftraghinweis', [el('strong', '', 'Auftrag von heute: '), stand.reise.auftrag])] : []),
       el('h2', 'elterntitel', 'So hilft die App am meisten'),
       el('ul', 'tippliste', HINWEISE.map(([fett, rest]) => el('li', '', [el('strong', '', fett), ` ${rest}`]))),
       el('h2', 'elterntitel', 'Lernen: Buchstaben, Laute, Zahlen, Schreiben'),

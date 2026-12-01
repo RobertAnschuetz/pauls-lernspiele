@@ -1,5 +1,6 @@
 // Spiel: Anlaute. Was fängt gleich an? Mit welchem Buchstaben beginnt das Wort?
-import { WOERTER, BUCHSTABEN, klingenAehnlich } from '../kern/woerter.js';
+import { WOERTER, BUCHSTABEN, klingenAehnlich, faengtAn, fangenGleichAn } from '../kern/woerter.js';
+import { WIE } from '../kern/sprechen.js';
 import { el, bild } from '../kern/dom.js';
 import { wortkarte, eineRichtige, aufzaehlung, nur } from '../kern/auswahl.js';
 
@@ -23,9 +24,9 @@ function gleich(stufe, zufall) {
   return {
     art: 'gleich', ziel: nur(ziel), auswahl: auswahl.map(nur), richtig,
     ansage: `${ziel.wort}. Was fängt genauso an wie ${ziel.wort}? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
-    erklaerung: `${ziel.wort} und ${partner.wort} fangen beide mit ${ziel.anlaut} an.`,
+    erklaerung: fangenGleichAn(ziel, partner),
     // Für die Rückmeldung bei einem Fehlgriff: womit das angetippte Wort wirklich anfängt.
-    warum: auswahl.map(w => `${w.wort} fängt mit ${w.anlaut} an.`),
+    warum: auswahl.map(faengtAn),
   };
 }
 
@@ -43,6 +44,7 @@ function welcher(schwer, zufall) {
     art: 'welcher', ziel: nur(ziel), auswahl, richtig,
     ansage: `${ziel.wort}. Mit welchem Buchstaben fängt ${ziel.wort} an?`,
     erklaerung: `${ziel.wort} fängt mit ${ziel.anlaut} an.`,
+    warum: auswahl.map(b => `Das ist ein ${b} wie ${WIE[b]}.`),
     lernt: { art: 'buchstaben', ding: ziel.anlaut },
   };
 }

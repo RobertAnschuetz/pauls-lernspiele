@@ -2,7 +2,7 @@
 import { el } from '../kern/dom.js';
 import { zahlKnopf } from '../kern/formen.js';
 import { eineRichtige } from '../kern/auswahl.js';
-import { zahlwort } from '../kern/sprechen.js';
+import { zahlwort, zahl } from '../kern/sprechen.js';
 
 const SICHTBAR_MS = 1600;
 // Welche der neun Stellen eines Würfels tragen einen Punkt?
@@ -25,8 +25,8 @@ function neueAufgabe(stufe, zufall) {
   return {
     wuerfel, ergebnis, blitz, auswahl: auswahlUm(ergebnis, zwei ? 12 : 6, zufall),
     ansage: (blitz ? 'Schau schnell hin! ' : '') + (zwei ? 'Wie viele Punkte sind es zusammen?' : 'Wie viele Punkte zeigt der Würfel?'),
-    erklaerung: zwei ? `${zahlwort(wuerfel[0])} und ${zahlwort(wuerfel[1])} sind zusammen ${zahlwort(ergebnis)}.` : `Das sind ${zahlwort(ergebnis)} Punkte.`,
-    lernt: { art: 'zahlen', ding: String(ergebnis) },
+    art: zwei ? 'zwei' : 'einer',
+    erklaerung: zwei ? `${zahlwort(wuerfel[0])} und ${zahl(wuerfel[1])} sind zusammen ${zahl(ergebnis)}.` : ergebnis === 1 ? 'Das ist ein Punkt.' : `Das sind ${zahl(ergebnis)} Punkte.`,
   };
 }
 

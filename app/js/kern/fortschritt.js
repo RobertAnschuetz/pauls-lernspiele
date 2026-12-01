@@ -135,7 +135,10 @@ export function ergaenzeStand(roh) {
   const r = roh.reise;
   const reise = r && typeof r === 'object' && istTag(r.tag) && Array.isArray(r.spiele) && r.spiele.length === 3
     && r.spiele.every(id => ALLE_SPIEL_IDS.includes(id)) && ganz(r.erledigt) && r.erledigt <= 3
-    ? { tag: r.tag, spiele: [...r.spiele], erledigt: r.erledigt } : null;
+    ? { tag: r.tag, spiele: [...r.spiele], erledigt: r.erledigt,
+      // Auftrag für die echte Welt vom Ende der Reise: bleibt abrufbar, bis die nächste Reise beginnt.
+      ...(typeof r.auftrag === 'string' && r.auftrag.length > 0 && r.auftrag.length <= 200 ? { auftrag: r.auftrag } : {}) }
+    : null;
 
   const lernstand = { buchstaben: {}, zahlen: {} };
   for (const art of Object.keys(lernstand)) {

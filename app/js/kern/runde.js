@@ -38,8 +38,10 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     schweige();
     beiEnde(wohin);
   };
+  // Das Sichtbare darf nie die Runde aufhalten: Fehler darin werden geschluckt.
+  const zeigeGrund = () => { try { aktuell.erklaere?.(); } catch { /* Erklärung ohne Bild */ } };
   const erklaere = () => {
-    aktuell.erklaere?.();
+    zeigeGrund();
     if (aufgabe?.erklaerung) sprich(aufgabe.erklaerung);
   };
 
@@ -92,7 +94,7 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
           if (r.fertig) zeigeEnde(); else naechste();
         }, Math.max(aufgabe.erklaerung ? 350 : 0, PAUSE_NACH_RICHTIG - (Date.now() - beginn)));
       };
-      aktuell.erklaere?.();
+      zeigeGrund();
       if (aufgabe.erklaerung) sprich(aufgabe.erklaerung, { beiEnde: dann }); else dann();
     },
     // warum: ein kurzer Satz, der sagt, was das Angetippte ist („Hase fängt mit H an.").
@@ -104,7 +106,11 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
       ton('daneben');
       wackle(element);
       if (warum) sprich(warum);
-      if (e.hilfeFaellig) spaeter(() => { aktuell.hilfe?.(); erklaere(); }, warum ? sprechdauer(warum) : 600);
+      if (e.hilfeFaellig) {
+        // Die Hilfe gehört zu genau dieser Aufgabe: Ist sie inzwischen gelöst oder vorbei, bleibt sie aus.
+        const nr = r.nr;
+        spaeter(() => { if (!r.gesperrt && !r.fertig && r.nr === nr) { aktuell.hilfe?.(); erklaere(); } }, warum ? Math.min(sprechdauer(warum), 3500) : 600);
+      }
     },
     teilRichtig(element) {
       if (vorfuehrung || r.gesperrt) return;
@@ -136,7 +142,8 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
   function naechste() {
     ziehe();
     const schluessel = `${spiel.id}:${aufgabe.art ?? ''}`;
-    if (aufgabe.erklaerung && !stand.gesehen?.[schluessel] && vorgemacht < HOECHSTENS_VORMACHEN) {
+    // Vormachen lebt von der Erklärung; ohne Vorlesen wäre es ein stummes Flackern.
+    if (aufgabe.erklaerung && stand.einstellungen.vorlesen && !stand.gesehen?.[schluessel] && vorgemacht < HOECHSTENS_VORMACHEN) {
       vormachen(schluessel);
       return;
     }
@@ -154,7 +161,7 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     sprich(`Schau zu, ich zeige es dir. ${aufgabe.ansage}`, {
       beiEnde: () => spaeter(() => {
         aktuell.hilfe?.();
-        aktuell.erklaere?.();
+        zeigeGrund();
         sprich(aufgabe.erklaerung, {
           beiEnde: () => spaeter(() => {
             stand = { ...stand, gesehen: { ...stand.gesehen, [schluessel]: true } };

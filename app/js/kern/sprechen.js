@@ -15,8 +15,17 @@ export const WIE = {
   U: 'Uhr', V: 'Vogel', W: 'Wal', X: 'Xylofon', Y: 'Yak', Z: 'Zebra',
 };
 
-// Geschätzte Sprechdauer in Millisekunden: Falls das Gerät das Ende nicht meldet, geht es danach weiter.
-export const sprechdauer = (text) => Math.min(7000, 900 + 75 * String(text ?? '').length);
+// Längste Sprechdauer in Millisekunden: Falls das Gerät das Ende nicht meldet, geht es danach weiter.
+// Großzügig, denn dieser Wert ist nur ein Wächter: Er darf eine laufende Ansage nicht abschneiden.
+export const sprechdauer = (text) => Math.min(15000, 1200 + 110 * String(text ?? '').length);
+
+// Zahlwort mitten im Satz: klein geschrieben.
+export const zahl = (n) => zahlwort(n).toLowerCase();
+
+// „Es sind drei", aber „Es ist eins" und „Es ist keins".
+export const esSind = (n) => (n === 0 ? 'Es ist keins' : n === 1 ? 'Es ist eins' : `Es sind ${zahl(n)}`);
+// „Links sind drei" / „Links ist eins".
+export const sind = (n) => (n === 1 ? 'ist eins' : `sind ${zahl(n)}`);
 
 // "Maus, Mond oder Ball"
 export const aufzaehlung = (woerter, bindewort = 'oder') =>

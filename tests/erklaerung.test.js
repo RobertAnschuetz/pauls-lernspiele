@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { zahlwort, WIE, sprechdauer } from '../app/js/kern/sprechen.js';
+import { zahlwort, WIE, sprechdauer, esSind } from '../app/js/kern/sprechen.js';
 import { WOERTER } from '../app/js/kern/woerter.js';
 
 test('jede Zahl von 0 bis 20 hat ihr eigenes Wort', () => {
@@ -22,7 +22,9 @@ test('zu jedem Buchstaben gibt es ein Merkwort, das mit ihm beginnt', () => {
 test('sprechdauer wächst mit der Länge und bleibt in Grenzen', () => {
   assert.ok(sprechdauer('') >= 900);
   assert.ok(sprechdauer('Maus und Mond fangen beide mit M an.') > sprechdauer('Maus'));
-  assert.ok(sprechdauer('x'.repeat(500)) <= 7000);
+  assert.ok(sprechdauer('x'.repeat(500)) <= 15000);
+  // Auch lange Vormach-Ansagen (bis 140 Zeichen) dürfen nicht abgeschnitten werden: mindestens 100 ms je Zeichen.
+  assert.ok(sprechdauer('x'.repeat(140)) >= 14000);
 });
 
 test('jedes Wort ist in Sprechsilben zerlegt', () => {
@@ -98,26 +100,65 @@ test('silben: die Erklärung klatscht das Wort in Silben vor', () => {
 test('zaehlen: die Erklärung nennt das Ergebnis, bis 12 wird vorgezählt', () => {
   fuerAlle(zaehlen, (a) => {
     if (a.art === 'zaehle') {
-      nennt(a, `Es sind ${zahlwort(a.anzahl)}`);
+      nennt(a, esSind(a.anzahl));
       assert.equal(a.erklaerung.startsWith('Eins'), a.anzahl <= 12);
-      assert.deepEqual(a.lernt, { art: 'zahlen', ding: String(a.anzahl) });
+      assert.equal(a.lernt, undefined, 'Verzählen sagt nichts darüber, ob das Kind die Ziffer kennt');
     } else if (a.art === 'mehr') {
-      nennt(a, zahlwort(a.links.anzahl)); nennt(a, zahlwort(a.rechts.anzahl)); nennt(a, 'ist mehr als');
+      nennt(a, zahlwort(a.links.anzahl).toLowerCase()); nennt(a, zahlwort(a.rechts.anzahl).toLowerCase()); nennt(a, 'ist mehr als');
     } else {
-      nennt(a, zahlwort(a.ergebnis));
-      assert.deepEqual(a.lernt, { art: 'zahlen', ding: String(a.ergebnis) });
+      if (a.ergebnis > 1) nennt(a, zahlwort(a.ergebnis).toLowerCase());
+      assert.equal(a.lernt, undefined);
     }
   });
 });
 
 test('wuerfel und zahlenreihe: die Erklärung nennt die gesuchte Zahl', () => {
-  fuerAlle(wuerfel, (a) => { nennt(a, zahlwort(a.ergebnis)); assert.equal(a.lernt.ding, String(a.ergebnis)); });
+  fuerAlle(wuerfel, (a) => { if (a.ergebnis > 1) nennt(a, zahlwort(a.ergebnis).toLowerCase()); assert.equal(a.lernt, undefined); });
   fuerAlle(zahlenreihe, (a) => {
     nennt(a, `Es fehlt die ${zahlwort(a.folge[a.luecke])}`);
-    assert.equal(a.lernt.ding, String(a.folge[a.luecke]));
+    assert.equal(a.lernt, undefined);
   });
 });
 
 test('zahlenreihe: rückwärts gezählt wird schon ab Stufe 2', () => {
   fuerAlle(zahlenreihe, (a, stufe) => { if (stufe === 2) assert.equal(a.schritt, -1); });
+});
+
+// ---------- Prüfung 01.12.: richtiges Deutsch bei eins und null, keine buchstabierten Lautgruppen ----------
+import zahlsymbole from '../app/js/spiele/zahlsymbole.js';
+import buchstaben from '../app/js/spiele/buchstaben.js';
+
+test('esSind: eins und null haben ihre eigene Form', () => {
+  assert.equal(esSind(0), 'Es ist keins');
+  assert.equal(esSind(1), 'Es ist eins');
+  assert.equal(esSind(3), 'Es sind drei');
+  assert.equal(esSind(17), 'Es sind siebzehn');
+});
+
+test('kein Satz behandelt eins oder null wie eine Mehrzahl', () => {
+  const falsch = /sind Eins|sind eins|Eins gehen|eins gehen|bleiben Eins|bleiben eins|bleiben Null|bleiben null|Eins Punkte|eins Punkte|genau Eins|sind es Eins|waren Eins|waren eins/;
+  for (const spiel of [zaehlen, wuerfel, zahlenreihe, zahlsymbole]) {
+    fuerAlle(spiel, (a) => {
+      for (const satz of [a.ansage, a.erklaerung, ...(a.warum ?? [])]) assert.doesNotMatch(satz, falsch, spiel.id);
+    }, 600);
+  }
+});
+
+test('Lautgruppen wie Sch, St, Pf, Au, Ei werden nicht als Buchstabenfolge angesagt', () => {
+  const buchstabiert = / mit (Sch|St|Sp|Pf|Au|Ei|Eu) an/;
+  for (const spiel of [anlaut, buchstaben]) {
+    fuerAlle(spiel, (a) => {
+      for (const satz of [a.erklaerung, ...(a.warum ?? [])]) assert.doesNotMatch(satz, buchstabiert, satz);
+    }, 600);
+  }
+});
+
+test('anlaut welcher: auch hier gibt es zu jeder Karte einen Satz', () => {
+  fuerAlle(anlaut, (a) => { if (a.art === 'welcher') assert.equal(a.warum.length, a.auswahl.length); });
+});
+
+test('wuerfel und zahlenreihe nennen ihre Aufgabenart, damit jede einmal vorgemacht wird', () => {
+  const arten = (spiel) => { const m = new Set(); fuerAlle(spiel, a => m.add(a.art)); return [...m].sort(); };
+  assert.deepEqual(arten(wuerfel), ['einer', 'zwei']);
+  assert.deepEqual(arten(zahlenreihe), ['sprung', 'vor', 'zurueck']);
 });

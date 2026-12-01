@@ -6,7 +6,7 @@ import { bereichVon } from '../kern/bereiche.js';
 const HALTEDAUER = 3000;
 
 // reise: { spiele: [id, id, id], erledigt } – die heutige Tagesreise.
-export function zeigeStart(buehne, stand, { spiel, album, eltern, reise, reiseWeiter }) {
+export function zeigeStart(buehne, stand, { spiel, album, eltern, reise, reiseWeiter, reiseAuftrag }) {
   const sterne = el('div', 'sternezahl', [el('span', 'emoji', '⭐'), el('span', 'zahl', String(stand.sterne))]);
 
   // Elternecke: drei Sekunden gedrückt halten.
@@ -44,7 +44,7 @@ export function zeigeStart(buehne, stand, { spiel, album, eltern, reise, reiseWe
       teile.push(station);
     });
     teile.push(el('span', 'emoji reiseende', offen ? '▶️' : '✅'));
-    kopf.push(knopf(`reiseknopf ${offen ? '' : 'fertig'}`, teile, () => { if (offen) reiseWeiter(); }));
+    kopf.push(knopf(`reiseknopf ${offen ? '' : 'fertig'}`, teile, () => { if (offen) reiseWeiter(); else reiseAuftrag?.(); }));
   }
   kopf.push(knopf('albumknopf', el('span', 'emoji', '📒'), album));
 

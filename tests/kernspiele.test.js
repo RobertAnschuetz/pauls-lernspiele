@@ -109,7 +109,7 @@ test('zahlsymbole menge: genau eine Gruppe hat so viele wie die Ziffer zeigt', (
   fuerAlle(zahlsymbole, (a) => {
     if (a.art !== 'menge') return;
     eindeutig(a);
-    assert.ok(a.zahl >= 1 && a.zahl <= 10);
+    assert.ok(a.zahl >= 2 && a.zahl <= 10, 'eins wäre sprachlich schief (genau eins)');
     assert.equal(a.auswahl.length, 3);
     assert.equal(a.auswahl[a.richtig], a.zahl);
     for (const n of a.auswahl) assert.ok(n >= 1 && n <= 12);
@@ -175,4 +175,11 @@ test('messen uhr: volle Stunden von 1 bis 12, die richtige steht zur Wahl', () =
     if (a.art === 'uhrwahl') assert.ok(a.ansage.includes(`${a.stunde} Uhr`));
   });
   assert.equal(stunden.size, 12);
+});
+
+test('buchstaben klein (reines Formen-Zuordnen) zählt nicht für den Lernstand, Hören und Bild schon', () => {
+  fuerAlle(buchstaben, (a) => {
+    if (a.art === 'klein') assert.equal(a.lernt, undefined);
+    else assert.deepEqual(a.lernt, { art: 'buchstaben', ding: a.buchstabe });
+  });
 });

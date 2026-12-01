@@ -26,11 +26,11 @@ function neueAufgabe(stufe, zufall) {
   const auswahl = [richtig, ...zufall.stichprobe(nah, 2)].sort((a, b) => a - b);
 
   return {
+    art: schritt === 1 ? 'vor' : schritt === -1 ? 'zurueck' : 'sprung',
     folge, luecke, schritt, auswahl,
     ansage: schritt === 1 ? 'Welche Zahl fehlt in der Reihe?' : schritt === -1
       ? 'Hier wird rückwärts gezählt. Welche Zahl fehlt?' : 'Die Zahlen machen Sprünge. Welche Zahl fehlt?',
     erklaerung: `${folge.map(zahlwort).join(', ')}. Es fehlt die ${zahlwort(richtig)}.`,
-    lernt: { art: 'zahlen', ding: String(richtig) },
   };
 }
 

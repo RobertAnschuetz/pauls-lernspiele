@@ -191,3 +191,13 @@ test('kaputte Reise- und Statistikdaten werden verworfen, der Rest bleibt', () =
   assert.deepEqual(lade({ statistik: { reime: { runden: -2, ohneHilfe: 'x' }, memory: 5 } }).statistik, {});
   assert.deepEqual(Object.keys(lade({ statistik: { reime: { runden: 1, ohneHilfe: 6, zuletzt: null }, silben: { runden: 1, ohneHilfe: 5, zuletzt: null } } }).statistik), ['silben']);
 });
+
+// ---------- Prüfung 01.12.: Der Auftrag bleibt bis zum nächsten Tag abrufbar ----------
+test('ein gespeicherter Auftrag übersteht Sichern und Laden; Unsinn wird verworfen', () => {
+  const lade = (reise) => ladeStand({ getItem: () => JSON.stringify({ ...leererStand(), reise }), setItem() {} }).reise;
+  const basis = { tag: '2026-12-01', spiele: ['reime', 'zaehlen', 'sudoku'], erledigt: 3 };
+  assert.equal(lade({ ...basis, auftrag: 'Zähle mit Mama oder Papa die Stufen.' }).auftrag, 'Zähle mit Mama oder Papa die Stufen.');
+  assert.equal('auftrag' in lade(basis), false);
+  assert.equal('auftrag' in lade({ ...basis, auftrag: 7 }), false);
+  assert.equal('auftrag' in lade({ ...basis, auftrag: 'x'.repeat(400) }), false);
+});

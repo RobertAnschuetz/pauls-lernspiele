@@ -3,7 +3,7 @@ import { ladeStand, sichereStand } from './kern/speicher.js';
 import { erzeugeZufall } from './kern/zufall.js';
 import { starteRunde } from './kern/runde.js';
 import { setzeTon, weckeTon } from './kern/rueckmeldung.js';
-import { setzeVorlesen } from './kern/sprache.js';
+import { setzeVorlesen, sprich } from './kern/sprache.js';
 import { heute, holeReise, reiseSchritt, auftragFuer } from './kern/reise.js';
 import { SPIELE } from './spiele/index.js';
 import { zeigeStart } from './ansicht/start.js';
@@ -33,6 +33,8 @@ function start() {
     eltern: () => zeigeEltern(buehne, stand, { geaendert: uebernimm, zurueck: start }),
     reise: stand.reise,
     reiseWeiter: () => { const s = naechstesReisespiel(); if (s) runde(s); },
+    // Reise geschafft: Ein Tipp auf die Leiste sagt den Auftrag noch einmal.
+    reiseAuftrag: () => { if (stand.reise?.auftrag) sprich(stand.reise.auftrag); },
   });
 }
 
@@ -45,7 +47,12 @@ function runde(spiel) {
     nachRunde: (st, id) => {
       const schritt = reiseSchritt(st, id, heute());
       // Am Ende der Reise gibt es einen Auftrag für die echte Welt statt eines Weiter-Knopfs.
-      if (schritt.zusatz?.fertig) schritt.zusatz.auftrag = auftragFuer(schritt.stand.reise, zufall);
+      if (schritt.zusatz?.fertig) {
+        const auftrag = auftragFuer(schritt.stand.reise, zufall);
+        schritt.zusatz.auftrag = auftrag;
+        // Merken, damit der Auftrag später noch einmal angehört und in der Elternecke gelesen werden kann.
+        schritt.stand = { ...schritt.stand, reise: { ...schritt.stand.reise, auftrag } };
+      }
       return schritt;
     },
     beiEnde: (wohin) => {

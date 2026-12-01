@@ -31,14 +31,14 @@ function hoeren(von, bis, anzahl, zufall, lernstand) {
 }
 
 function menge(zufall, lernstand) {
-  const zahl = ziehe(lernstand, 1, 10, zufall);
+  const zahl = ziehe(lernstand, 2, 10, zufall); // ohne die Eins: „genau eins" wäre sprachlich schief
   const nah = bereich(Math.max(1, zahl - 3), Math.min(12, zahl + 3)).filter(n => n !== zahl);
   const { auswahl, richtig } = mitRichtigem(zufall.stichprobe(nah, 2), zahl, zufall, false);
   return {
     art: 'menge', zahl, emoji: zufall.wahl(DINGE), auswahl, richtig,
-    ansage: `Das ist die ${zahlwort(zahl)}. Wo sind genau ${zahlwort(zahl)}?`,
-    erklaerung: `Hier sind es ${zahlwort(zahl)}.`,
-    warum: auswahl.map(n => `Hier sind es ${zahlwort(n)}.`),
+    ansage: `Das ist die ${zahlwort(zahl)}. Wo sind genau ${zahlwort(zahl).toLowerCase()}?`,
+    erklaerung: `Hier sind es ${zahlwort(zahl).toLowerCase()}.`,
+    warum: auswahl.map(n => (n === 1 ? 'Hier ist es nur eins.' : `Hier sind es ${zahlwort(n).toLowerCase()}.`)),
     lernt: { art: 'zahlen', ding: String(zahl) },
   };
 }
@@ -79,7 +79,7 @@ function zeige(aufgabe, flaeche, runde) {
     return {
       hilfe: eineRichtige(gruppen, aufgabe.richtig, runde, null, aufgabe.warum),
       // Die richtige Gruppe wird sichtbar durchgezählt.
-      erklaere: () => [...gruppen[aufgabe.richtig].children].forEach((d, i) => setTimeout(() => { if (d.isConnected) d.classList.add('mitgezaehlt'); }, 380 * i)),
+      erklaere: () => [...gruppen[aufgabe.richtig].children].forEach((d, i) => setTimeout(() => { if (d.isConnected) d.classList.add('mitgezaehlt'); }, 200 * i)),
     };
   }
 
