@@ -35,7 +35,7 @@ test('wuerfel: alle Augenzahlen von 1 bis 6 kommen vor', () => {
 // ---------- Zahlenreihe ----------
 
 test('zahlenreihe: gleichmäßige Schritte, eine Lücke, Zahlenraum je Stufe', () => {
-  const HOECHSTENS = [5, 10, 20, 20, 30];
+  const HOECHSTENS = [5, 5, 10, 20, 30];
   fuerAlle(zahlenreihe, (a, stufe) => {
     assert.ok(a.folge.length >= 4 && a.folge.length <= 6);
     for (let i = 1; i < a.folge.length; i++) assert.equal(a.folge[i] - a.folge[i - 1], a.schritt);
@@ -48,7 +48,7 @@ test('zahlenreihe: gleichmäßige Schritte, eine Lücke, Zahlenraum je Stufe', (
 test('zahlenreihe: Schritte je Stufe', () => {
   const schritte = [1, 2, 3, 4, 5].map(() => new Set());
   fuerAlle(zahlenreihe, (a, stufe) => schritte[stufe - 1].add(a.schritt));
-  assert.deepEqual(schritte.map(m => [...m].sort((x, y) => x - y).join(',')), ['1', '1', '1', '-1', '-2,2,5']);
+  assert.deepEqual(schritte.map(m => [...m].sort((x, y) => x - y).join(',')), ['1', '-1', '-1,1', '-1,1', '-2,2,5']);
 });
 
 test('zahlenreihe: auf Stufe 1 und 2 ist die Lücke nie ganz vorn', () => {

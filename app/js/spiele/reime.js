@@ -1,4 +1,4 @@
-// Spiel 14: Reime. Was reimt sich? Was reimt sich nicht?
+// Spiel: Reime. Was reimt sich? Was reimt sich nicht?
 import { WOERTER, REIMGRUPPEN, reimgruppe, fastReime } from '../kern/woerter.js';
 import { el, bild } from '../kern/dom.js';
 import { wortkarte, eineRichtige, aufzaehlung, nur } from '../kern/auswahl.js';
@@ -25,18 +25,23 @@ function reim(stufe, zufall) {
   return {
     art: 'reim', ziel: nur(ziel), auswahl: auswahl.map(nur), richtig,
     ansage: `${ziel.wort}. Was reimt sich auf ${ziel.wort}? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
+    erklaerung: `${ziel.wort}, ${partner.wort}. Das reimt sich.`,
+    warum: auswahl.map(w => `${w.wort} reimt sich nicht auf ${ziel.wort}.`),
   };
 }
 
 function fremd(zufall) {
   const gruppe = zufall.wahl(GROSSE_GRUPPEN);
-  const drei = zufall.stichprobe(reimgruppe(gruppe), 3);
+  const reimer = zufall.stichprobe(reimgruppe(gruppe), 3);
   const anders = zufall.wahl(WOERTER.filter(w => w.reim !== gruppe && !fastReime(gruppe).includes(w.wort)));
   const richtig = zufall.ganz(0, 3);
-  drei.splice(richtig, 0, anders);
+  const auswahl = [...reimer];
+  auswahl.splice(richtig, 0, anders);
   return {
-    art: 'fremd', ziel: null, auswahl: drei.map(nur), richtig,
-    ansage: `Drei Wörter reimen sich. Welches passt nicht dazu? ${aufzaehlung(drei.map(w => w.wort))}?`,
+    art: 'fremd', ziel: null, auswahl: auswahl.map(nur), richtig,
+    ansage: `Drei Wörter reimen sich. Welches passt nicht dazu? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
+    erklaerung: `${aufzaehlung(reimer.map(w => w.wort), 'und')} reimen sich. ${anders.wort} passt nicht dazu.`,
+    warum: auswahl.map(w => `${w.wort} reimt sich mit den anderen.`),
   };
 }
 
@@ -46,7 +51,7 @@ function zeige(aufgabe, flaeche, runde) {
   const knoepfe = aufgabe.auswahl.map(w => wortkarte(w));
   const zeile = el('div', `kartenzeile n${knoepfe.length}`, knoepfe);
   flaeche.append(el('div', 'spalte', aufgabe.ziel ? [el('div', 'vorbild', bild(aufgabe.ziel.emoji)), zeile] : [zeile]));
-  return { hilfe: eineRichtige(knoepfe, aufgabe.richtig, runde) };
+  return { hilfe: eineRichtige(knoepfe, aufgabe.richtig, runde, null, aufgabe.warum) };
 }
 
 export default { id: 'reime', symbol: '🎵', farbe: '#b6e36b', neueAufgabe, zeige };

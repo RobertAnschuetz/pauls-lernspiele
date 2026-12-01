@@ -1,23 +1,29 @@
 // Ablauf einer Runde auf dem Bildschirm: fünf Aufgaben, dann Sticker.
+// Neue Aufgabenarten werden einmal vorgemacht; nach jeder Antwort folgt eine kurze Erklärung.
 import { neueRunde, fehlversuch, hilfeGenommen, geloest, weiter, AUFGABEN_JE_RUNDE } from './rundenlogik.js';
 import { stufeVon, aufgabeGeloest, rundeBeendet } from './fortschritt.js';
+import { merke } from './lernstand.js';
 import { STICKER } from './daten.js';
 import { el, knopf } from './dom.js';
 import { ton, wackle, konfetti, zeigeHand, huepfe } from './rueckmeldung.js';
 import { sprich, schweige } from './sprache.js';
+import { sprechdauer } from './sprechen.js';
 
 const LOB = ['Super gemacht!', 'Toll, Paul!', 'Klasse!'];
-const LOB_REISE = 'Du hast die Tagesreise geschafft! Dafür gibt es noch einen Sticker.';
 const PAUSE_NACH_RICHTIG = 1100;
+const HOECHSTENS_VORMACHEN = 2; // je Runde, damit das Zuschauen nicht überwiegt
 
 // stand: aktueller Stand. beiStand(stand): sichern. beiEnde('nochmal' | 'start' | 'weiter'): Runde verlassen.
-// tag: heutiges Datum für die Statistik. nachRunde(stand, spielId) -> { stand, zusatz }: Tagesreise fortschreiben.
+// tag: heutiges Datum für die Statistik.
+// nachRunde(stand, spielId) -> { stand, zusatz }: Tagesreise fortschreiben; zusatz = { erledigt, fertig, naechstes, auftrag? }.
 export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, tag = null, nachRunde = null }) {
   let r = neueRunde();
   let aktuell = {};
   let aufgabe = null;
   let vorige = '';
   let beendet = false;
+  let vorfuehrung = false;
+  let vorgemacht = 0;
   let handWeg = () => {};
   const uhren = new Set();
 
@@ -32,6 +38,10 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     schweige();
     beiEnde(wohin);
   };
+  const erklaere = () => {
+    aktuell.erklaere?.();
+    if (aufgabe?.erklaerung) sprich(aufgabe.erklaerung);
+  };
 
   const sterne = Array.from({ length: AUFGABEN_JE_RUNDE }, () => el('span', 'rundenstern', '⭐'));
   const flaeche = el('div', 'flaeche');
@@ -39,12 +49,13 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     knopf('rund', '🏠', () => verlasse('start')),
     el('div', 'rundensterne', sterne),
     el('div', 'kopfrechts', [
-      knopf('rund', '🔊', () => { if (aufgabe) sprich(aufgabe.ansage); }),
+      knopf('rund', '🔊', () => { if (aufgabe && !vorfuehrung && !r.gesperrt) sprich(aufgabe.ansage); }),
       knopf('rund', '💡', () => {
-        if (r.gesperrt || r.fertig) return;
+        if (vorfuehrung || r.gesperrt || r.fertig) return;
         r = hilfeGenommen(r);
         ton('tipp');
         aktuell.hilfe?.();
+        erklaere();
       }),
     ]),
   ]);
@@ -54,52 +65,111 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
   const helfer = {
     get einstellungen() { return stand.einstellungen; },
     richtig() {
+      if (vorfuehrung) return;
+      const gekonnt = r.fehler === 0 && !r.hilfeGenutzt;
       const e = geloest(r);
       r = e.r;
       if (!e.gezaehlt) return;
       stand = aufgabeGeloest(stand);
+      if (aufgabe.lernt) {
+        stand = { ...stand, lernstand: merke(stand.lernstand, aufgabe.lernt.art, aufgabe.lernt.ding, gekonnt) };
+      }
       beiStand(stand);
       sterne[r.nr].classList.add('voll');
       huepfe(sterne[r.nr]);
       ton('richtig');
       flaeche.classList.add('geschafft');
       handWeg();
-      spaeter(() => {
-        r = weiter(r);
-        if (r.fertig) zeigeEnde(); else naechste();
-      }, PAUSE_NACH_RICHTIG);
+
+      // Erst erklären, warum es stimmt, dann weiter – frühestens nach der üblichen Pause.
+      const beginn = Date.now();
+      let weitergegangen = false;
+      const dann = () => {
+        if (weitergegangen) return;
+        weitergegangen = true;
+        spaeter(() => {
+          r = weiter(r);
+          if (r.fertig) zeigeEnde(); else naechste();
+        }, Math.max(aufgabe.erklaerung ? 350 : 0, PAUSE_NACH_RICHTIG - (Date.now() - beginn)));
+      };
+      aktuell.erklaere?.();
+      if (aufgabe.erklaerung) sprich(aufgabe.erklaerung, { beiEnde: dann }); else dann();
     },
-    fehler(element) {
+    // warum: ein kurzer Satz, der sagt, was das Angetippte ist („Hase fängt mit H an.").
+    fehler(element, warum) {
+      if (vorfuehrung) return;
       const e = fehlversuch(r);
       if (e.r === r) return;
       r = e.r;
       ton('daneben');
       wackle(element);
-      if (e.hilfeFaellig) spaeter(() => aktuell.hilfe?.(), 600);
+      if (warum) sprich(warum);
+      if (e.hilfeFaellig) spaeter(() => { aktuell.hilfe?.(); erklaere(); }, warum ? sprechdauer(warum) : 600);
     },
     teilRichtig(element) {
-      if (r.gesperrt) return;
+      if (vorfuehrung || r.gesperrt) return;
       ton('teil');
       huepfe(element);
     },
     // Zeigt die Geste nur ganz am Anfang: erste Aufgabe einer Runde auf Stufe 1.
     hand(element, geste, zielElement) {
-      if (r.nr !== 0 || stufeVon(stand, spiel.id) !== 1) return;
+      if (vorfuehrung || aufgabe?.erklaerung || r.nr !== 0 || stufeVon(stand, spiel.id) !== 1) return;
       spaeter(() => { handWeg = zeigeHand(element, geste, zielElement); }, 900);
     },
   };
 
-  function naechste() {
+  function ziehe() {
     const stufe = stufeVon(stand, spiel.id);
     for (let versuch = 0; versuch < 5; versuch++) {
-      aufgabe = spiel.neueAufgabe(stufe, zufall, stand.einstellungen);
+      aufgabe = spiel.neueAufgabe(stufe, zufall, stand.einstellungen, stand.lernstand);
       if (JSON.stringify(aufgabe) !== vorige) break;
     }
     vorige = JSON.stringify(aufgabe);
-    flaeche.className = `flaeche spiel-${spiel.id}`;
+  }
+
+  function male(klasse = '') {
+    flaeche.className = `flaeche spiel-${spiel.id} ${klasse}`;
     flaeche.replaceChildren();
     aktuell = spiel.zeige(aufgabe, flaeche, helfer) ?? {};
+  }
+
+  function naechste() {
+    ziehe();
+    const schluessel = `${spiel.id}:${aufgabe.art ?? ''}`;
+    if (aufgabe.erklaerung && !stand.gesehen?.[schluessel] && vorgemacht < HOECHSTENS_VORMACHEN) {
+      vormachen(schluessel);
+      return;
+    }
+    male();
     sprich(aufgabe.ansage);
+  }
+
+  // Zeigen, bevor geübt wird: Die App löst eine Aufgabe dieser Art vor und sagt, warum.
+  // Zählt nicht als Aufgabe und gibt keinen Stern.
+  function vormachen(schluessel) {
+    vorfuehrung = true;
+    vorgemacht++;
+    kopf.classList.add('still');
+    male('vorfuehrung');
+    sprich(`Schau zu, ich zeige es dir. ${aufgabe.ansage}`, {
+      beiEnde: () => spaeter(() => {
+        aktuell.hilfe?.();
+        aktuell.erklaere?.();
+        sprich(aufgabe.erklaerung, {
+          beiEnde: () => spaeter(() => {
+            stand = { ...stand, gesehen: { ...stand.gesehen, [schluessel]: true } };
+            beiStand(stand);
+            sprich('Jetzt bist du dran.', {
+              beiEnde: () => spaeter(() => {
+                vorfuehrung = false;
+                kopf.classList.remove('still');
+                naechste();
+              }, 300),
+            });
+          }, 900),
+        });
+      }, 500),
+    });
   }
 
   function zeigeEnde() {
@@ -111,30 +181,34 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     const zusatz = reise?.zusatz ?? null;
     beiStand(stand);
 
-    const sticker = [el('div', 'stickerrahmen', el('div', 'neuersticker', STICKER[ergebnis.sticker]))];
-    if (zusatz?.fertig) sticker.push(el('div', 'stickerrahmen bonus', el('div', 'neuersticker', STICKER[zusatz.sticker])));
-    const inhalt = [el('div', 'stickerzeile', sticker)];
-
+    const inhalt = [el('div', 'stickerrahmen', el('div', 'neuersticker', STICKER[ergebnis.sticker]))];
+    if (ergebnis.pokal) inhalt.push(el('div', 'pokal', '🏆'));
     if (zusatz) {
-      // Drei Stationen der Reise: geschafft oder noch offen.
       inhalt.push(el('div', 'reisestand', [
         el('span', 'emoji', '🗺️'),
         ...[0, 1, 2].map(i => el('span', `reisemarke ${i < zusatz.erledigt ? 'da' : ''}`, i < zusatz.erledigt ? '✅' : '⚪')),
-        ...(zusatz.fertig ? [el('span', 'emoji', '🏆')] : []),
       ]));
     }
-    if (ergebnis.pokal || zusatz?.pokal) inhalt.push(el('div', 'pokal', '🏆'));
 
-    inhalt.push(el('div', 'endknoepfe', zusatz && !zusatz.fertig
-      ? [knopf('gross gruen', '➡️', () => verlasse('weiter')), knopf('gross', '🏠', () => verlasse('start'))]
-      : [knopf('gross gruen', '🔁', () => verlasse('nochmal')), knopf('gross', '🏠', () => verlasse('start'))]));
+    let ansage = zufall.wahl(LOB);
+    if (spiel.nachRunde) ansage += ` ${spiel.nachRunde}`;
+    if (zusatz?.fertig) {
+      // Die Sitzung endet hier ruhig: ein Auftrag für die echte Welt statt eines Weiter-Knopfs.
+      if (zusatz.auftrag) inhalt.push(el('div', 'auftrag', [el('span', 'emoji', '👨‍👩‍👦'), el('span', 'auftragtext', zusatz.auftrag)]));
+      inhalt.push(el('div', 'endknoepfe', [knopf('gross', '🏠', () => verlasse('start'))]));
+      ansage = `Für heute hast du alles geschafft. ${zusatz.auftrag ?? ''}`;
+    } else if (zusatz) {
+      inhalt.push(el('div', 'endknoepfe', [knopf('gross gruen', '➡️', () => verlasse('weiter')), knopf('gross', '🏠', () => verlasse('start'))]));
+    } else {
+      inhalt.push(el('div', 'endknoepfe', [knopf('gross gruen', '🔁', () => verlasse('nochmal')), knopf('gross', '🏠', () => verlasse('start'))]));
+    }
 
     flaeche.className = 'flaeche rundenende';
     flaeche.replaceChildren(...inhalt);
     kopf.classList.add('still');
     konfetti(buehne);
     ton('runde');
-    sprich(zusatz?.fertig ? LOB_REISE : zufall.wahl(LOB));
+    sprich(ansage);
   }
 
   naechste();

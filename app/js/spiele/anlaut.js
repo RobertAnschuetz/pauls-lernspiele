@@ -1,4 +1,4 @@
-// Spiel 13: Anlaute. Was fängt gleich an? Welcher Buchstabe steht am Anfang?
+// Spiel: Anlaute. Was fängt gleich an? Mit welchem Buchstaben beginnt das Wort?
 import { WOERTER, BUCHSTABEN, klingenAehnlich } from '../kern/woerter.js';
 import { el, bild } from '../kern/dom.js';
 import { wortkarte, eineRichtige, aufzaehlung, nur } from '../kern/auswahl.js';
@@ -23,41 +23,42 @@ function gleich(stufe, zufall) {
   return {
     art: 'gleich', ziel: nur(ziel), auswahl: auswahl.map(nur), richtig,
     ansage: `${ziel.wort}. Was fängt genauso an wie ${ziel.wort}? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
+    erklaerung: `${ziel.wort} und ${partner.wort} fangen beide mit ${ziel.anlaut} an.`,
+    // Für die Rückmeldung bei einem Fehlgriff: womit das angetippte Wort wirklich anfängt.
+    warum: auswahl.map(w => `${w.wort} fängt mit ${w.anlaut} an.`),
   };
 }
 
-function buchstabe(zufall) {
-  const b = zufall.wahl(BUCHSTABEN);
-  const passend = zufall.wahl(WOERTER.filter(w => w.anlaut === b));
-  const falsche = zufall.stichprobe(WOERTER.filter(w => fremd(w, b)), 3);
-  const { auswahl, richtig } = mitRichtigem(falsche, passend, zufall);
-  return {
-    art: 'buchstabe', ziel: null, buchstabe: b, auswahl: auswahl.map(nur), richtig,
-    ansage: `Das ist ein ${b} . Welches Bild fängt mit ${b} an? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
-  };
-}
-
-function welcher(zufall) {
+// Stufe 5: Unter den falschen Buchstaben ist einer, der ganz ähnlich klingt (B und P, D und T, G und K).
+function welcher(schwer, zufall) {
   const ziel = zufall.wahl(WOERTER.filter(w => BUCHSTABEN.includes(w.anlaut)));
-  const falsche = zufall.stichprobe(BUCHSTABEN.filter(b => b !== ziel.anlaut && !klingenAehnlich(b, ziel.anlaut)), 3);
-  const { auswahl, richtig } = mitRichtigem(falsche, ziel.anlaut, zufall);
-  return { art: 'welcher', ziel: nur(ziel), auswahl, richtig, ansage: `${ziel.wort}. Mit welchem Buchstaben fängt ${ziel.wort} an?` };
+  const andere = BUCHSTABEN.filter(b => b !== ziel.anlaut);
+  const aehnliche = andere.filter(b => klingenAehnlich(b, ziel.anlaut));
+  const unaehnliche = andere.filter(b => !klingenAehnlich(b, ziel.anlaut));
+  const falsche = schwer && aehnliche.length
+    ? [zufall.wahl(aehnliche), ...zufall.stichprobe(unaehnliche, 2)]
+    : zufall.stichprobe(unaehnliche, 3);
+  const { auswahl, richtig } = mitRichtigem(zufall.mische(falsche), ziel.anlaut, zufall);
+  return {
+    art: 'welcher', ziel: nur(ziel), auswahl, richtig,
+    ansage: `${ziel.wort}. Mit welchem Buchstaben fängt ${ziel.wort} an?`,
+    erklaerung: `${ziel.wort} fängt mit ${ziel.anlaut} an.`,
+    lernt: { art: 'buchstaben', ding: ziel.anlaut },
+  };
 }
 
 function neueAufgabe(stufe, zufall) {
   if (stufe <= 3) return gleich(stufe, zufall);
-  return stufe === 4 ? buchstabe(zufall) : welcher(zufall);
+  return welcher(stufe === 5, zufall);
 }
 
 function zeige(aufgabe, flaeche, runde) {
-  const oben = aufgabe.art === 'buchstabe'
-    ? el('div', 'vorbild buchstabe', aufgabe.buchstabe)
-    : el('div', 'vorbild', bild(aufgabe.ziel.emoji));
+  const oben = el('div', 'vorbild', bild(aufgabe.ziel.emoji));
   const knoepfe = aufgabe.art === 'welcher'
     ? aufgabe.auswahl.map((b) => { const k = el('button', 'karte buchstabenkarte', b); k.type = 'button'; return k; })
     : aufgabe.auswahl.map(w => wortkarte(w));
   flaeche.append(el('div', 'spalte', [oben, el('div', `kartenzeile n${knoepfe.length}`, knoepfe)]));
-  return { hilfe: eineRichtige(knoepfe, aufgabe.richtig, runde) };
+  return { hilfe: eineRichtige(knoepfe, aufgabe.richtig, runde, null, aufgabe.warum) };
 }
 
-export default { id: 'anlaut', symbol: '🔤', farbe: '#ffb86b', neueAufgabe, zeige };
+export default { id: 'anlaut', symbol: '👂', farbe: '#ffb86b', neueAufgabe, zeige };

@@ -19,7 +19,7 @@ const verschieden = (liste) => assert.equal(new Set(liste.map(e => e.wort ?? e))
 test('anlaut: Arten je Stufe', () => {
   const arten = [1, 2, 3, 4, 5].map(() => new Set());
   fuerAlle(anlaut, (a, stufe) => arten[stufe - 1].add(a.art));
-  assert.deepEqual(arten.map(m => [...m].join('+')), ['gleich', 'gleich', 'gleich', 'buchstabe', 'welcher']);
+  assert.deepEqual(arten.map(m => [...m].join('+')), ['gleich', 'gleich', 'gleich', 'welcher', 'welcher']);
 });
 
 test('anlaut gleich: genau ein Bild beginnt wie das Zielwort', () => {
@@ -161,6 +161,3 @@ test('silben: Wörter, die Kinder oft kürzer klatschen, kommen nicht vor', () =
   }, 600);
 });
 
-test('anlaut buchstabe: die Ansage nennt den Buchstaben', () => {
-  fuerAlle(anlaut, (a) => { if (a.art === 'buchstabe') assert.ok(a.ansage.includes(` ${a.buchstabe} `), a.ansage); });
-});
