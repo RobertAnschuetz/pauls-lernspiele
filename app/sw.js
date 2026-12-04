@@ -1,8 +1,10 @@
 // Hält alle Dateien vor, damit die App ohne Internet läuft.
-// Geantwortet wird sofort aus dem Zwischenspeicher; im Hintergrund wird die Datei
-// aufgefrischt, sodass eine neue Fassung beim übernächsten Start da ist.
+// Mit Internet kommt jede Datei frisch aus dem Netz, damit eine neue Fassung sofort da ist –
+// niemand muss die App dafür löschen und neu einrichten (dabei ginge Pauls Spielstand verloren).
+// Ohne Internet oder bei lahmem Netz antwortet der Zwischenspeicher.
 // Wer Dateien hinzufügt oder entfernt, zählt VERSION hoch und pflegt DATEIEN.
-const VERSION = 'lernspiele-10';
+const VERSION = 'lernspiele-11';
+const NETZ_WARTEN = 2500; // Millisekunden, dann antwortet der Zwischenspeicher
 const DATEIEN = [
   './',
   'index.html',
@@ -84,9 +86,11 @@ self.addEventListener('fetch', (ereignis) => {
       const frisch = fetch(anfrage)
         .then((antwort) => { if (antwort.ok) speicher.put(anfrage, antwort.clone()); return antwort; })
         .catch(() => vorhanden);
+      if (!vorhanden) return frisch;
       // Das Auffrischen darf zu Ende laufen, auch wenn die Antwort schon raus ist.
-      if (vorhanden) ereignis.waitUntil(frisch);
-      return vorhanden ?? frisch;
+      ereignis.waitUntil(frisch);
+      const zuLangsam = new Promise(gut => setTimeout(() => gut(vorhanden), NETZ_WARTEN));
+      return Promise.race([frisch.then(a => (a && a.ok ? a : vorhanden)), zuLangsam]);
     }),
   );
 });

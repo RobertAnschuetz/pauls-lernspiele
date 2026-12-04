@@ -1,16 +1,17 @@
 // Ablauf einer Runde auf dem Bildschirm: fünf Aufgaben, dann Sticker.
 // Neue Aufgabenarten werden einmal vorgemacht; nach jeder Antwort folgt eine kurze Erklärung.
 import { neueRunde, fehlversuch, hilfeGenommen, geloest, weiter, AUFGABEN_JE_RUNDE } from './rundenlogik.js';
-import { stufeVon, aufgabeGeloest, rundeBeendet } from './fortschritt.js';
+import { stufeVon, aufgabeGeloest, rundeBeendet, setzeStufe, HOECHSTE_STUFE } from './fortschritt.js';
 import { merke } from './lernstand.js';
 import { STICKER } from './daten.js';
 import { el, knopf } from './dom.js';
 import { ton, wackle, konfetti, zeigeHand, huepfe } from './rueckmeldung.js';
 import { sprich, schweige } from './sprache.js';
-import { sprechdauer } from './sprechen.js';
+import { sprechdauer, zahl } from './sprechen.js';
 import { LOB } from './saetze.js';
 
 const PAUSE_NACH_RICHTIG = 1100;
+const HALTEN_FUER_STUFE = 800; // so lange muss der Stufenknopf gedrückt bleiben (kein Versehen)
 const HOECHSTENS_VORMACHEN = 2; // je Runde, damit das Zuschauen nicht überwiegt
 
 // stand: aktueller Stand. beiStand(stand): sichern. beiEnde('nochmal' | 'start' | 'weiter'): Runde verlassen.
@@ -25,6 +26,7 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
   let vorfuehrung = false;
   let vorgemacht = 0;
   let handWeg = () => {};
+  let lauf = 0; // zählt hoch, wenn die Runde mittendrin neu beginnt (Stufensprung)
   const uhren = new Set();
 
   const spaeter = (fn, ms) => {
@@ -45,12 +47,50 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     if (aufgabe?.erklaerung) sprich(aufgabe.erklaerung);
   };
 
+  // Stufenknopf: kurz gedrückt halten, dann geht es eine Stufe höher und die Runde beginnt neu.
+  const stufenzahl = el('span', 'stufenzahl', '');
+  const hoch = knopf('rund stufenknopf', [el('span', 'emoji', '⏫'), stufenzahl], () => {});
+  const zeigeStufe = () => {
+    const stufe = stufeVon(stand, spiel.id);
+    stufenzahl.textContent = String(stufe);
+    hoch.style.visibility = stufe >= HOECHSTE_STUFE ? 'hidden' : '';
+  };
+  let halte = null;
+  const lass = () => { clearTimeout(halte); halte = null; hoch.classList.remove('gehalten'); };
+  hoch.addEventListener('pointerdown', () => {
+    lass();
+    if (vorfuehrung || r.fertig || beendet) return;
+    hoch.classList.add('gehalten');
+    halte = setTimeout(() => { lass(); steige(); }, HALTEN_FUER_STUFE);
+  });
+  for (const ereignis of ['pointerup', 'pointerleave', 'pointercancel']) hoch.addEventListener(ereignis, lass);
+
+  function steige() {
+    const stufe = stufeVon(stand, spiel.id);
+    if (beendet || vorfuehrung || r.fertig || stufe >= HOECHSTE_STUFE) return;
+    stand = setzeStufe(stand, spiel.id, stufe + 1);
+    beiStand(stand);
+    // Alles, was zur alten Aufgabe gehört, ist hinfällig.
+    lauf++;
+    uhren.forEach(clearTimeout);
+    uhren.clear();
+    handWeg();
+    r = neueRunde();
+    sterne.forEach(s => s.classList.remove('voll'));
+    flaeche.replaceChildren();
+    zeigeStufe();
+    ton('runde');
+    const mein = lauf;
+    sprich(`Stufe ${zahl(stufe + 1)}.`, { beiEnde: () => { if (mein === lauf) spaeter(naechste, 250); } });
+  }
+
   const sterne = Array.from({ length: AUFGABEN_JE_RUNDE }, () => el('span', 'rundenstern', '⭐'));
   const flaeche = el('div', 'flaeche');
   const kopf = el('header', 'rundenkopf', [
     knopf('rund', '🏠', () => verlasse('start')),
     el('div', 'rundensterne', sterne),
     el('div', 'kopfrechts', [
+      hoch,
       knopf('rund', '🔊', () => { if (aufgabe && !vorfuehrung && !r.gesperrt) sprich(aufgabe.ansage); }),
       knopf('rund', '💡', () => {
         if (vorfuehrung || r.gesperrt || r.fertig) return;
@@ -85,9 +125,10 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
 
       // Erst erklären, warum es stimmt, dann weiter – frühestens nach der üblichen Pause.
       const beginn = Date.now();
+      const mein = lauf;
       let weitergegangen = false;
       const dann = () => {
-        if (weitergegangen) return;
+        if (weitergegangen || mein !== lauf) return;
         weitergegangen = true;
         spaeter(() => {
           r = weiter(r);
@@ -218,5 +259,6 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     sprich(ansage);
   }
 
+  zeigeStufe();
   naechste();
 }

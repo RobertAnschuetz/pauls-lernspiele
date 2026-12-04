@@ -8,6 +8,7 @@ export const FESTE_SAETZE = [
   'Schau zu, ich zeige es dir.',
   'Jetzt bist du dran.',
   'Für heute hast du alles geschafft.',
+  'Stufe zwei.', 'Stufe drei.', 'Stufe vier.', 'Stufe fünf.',
   'Zähle beide Seiten.',
   'Zähle noch einmal.',
   'Klatsche noch einmal mit:',
