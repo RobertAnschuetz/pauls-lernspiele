@@ -24,8 +24,8 @@ function laenge(stufe, zufall) {
     art: 'laenge', laengen, farben: zufall.stichprobe(STIFTFARBEN, n), frage, richtig: laengen.indexOf(ziel),
     ansage: frage === 'laengsten' ? 'Welcher Stift ist am längsten?' : 'Welcher Stift ist am kürzesten?',
     erklaerung: frage === 'laengsten'
-      ? 'Dieser Stift ist am längsten. Alle fangen links an, und er reicht am weitesten.'
-      : 'Dieser Stift ist am kürzesten. Alle fangen links an, und er hört am frühesten auf.',
+      ? 'Er reicht am weitesten.'
+      : 'Er hört am frühesten auf.',
   };
 }
 
@@ -37,8 +37,8 @@ function voll(zufall) {
     art: 'voll', fuellung, frage, richtig: fuellung.indexOf(ziel),
     ansage: frage === 'meisten' ? 'In welchem Glas ist am meisten Saft?' : 'In welchem Glas ist am wenigsten Saft?',
     erklaerung: frage === 'meisten'
-      ? 'In diesem Glas ist am meisten. Der Saft steht hier am höchsten.'
-      : 'In diesem Glas ist am wenigsten. Der Saft steht hier am niedrigsten.',
+      ? 'Hier steht der Saft am höchsten.'
+      : 'Hier steht der Saft am niedrigsten.',
   };
 }
 
@@ -51,7 +51,7 @@ function waage(zufall) {
     art: 'waage', links: seite(schwerLinks ? schwer : leicht), rechts: seite(schwerLinks ? leicht : schwer),
     schwerer: schwerLinks ? 'links' : 'rechts',
     ansage: 'Schau auf die Waage. Was ist schwerer? Tippe es an.',
-    erklaerung: 'Diese Seite geht nach unten. Was unten ist, ist schwerer.',
+    erklaerung: 'Was unten ist, ist schwerer.',
   };
 }
 
@@ -62,7 +62,7 @@ function uhr(zufall, uhrenZurWahl) {
   return {
     art: uhrenZurWahl ? 'uhrwahl' : 'uhr', stunde, auswahl, richtig: auswahl.indexOf(stunde),
     ansage: uhrenZurWahl ? `Welche Uhr zeigt ${stunde} Uhr?` : 'Wie spät ist es? Schau auf den kleinen Zeiger.',
-    erklaerung: `Der große Zeiger steht oben, der kleine zeigt auf die ${zahlwort(stunde)}. Es ist ${stunde} Uhr.`,
+    erklaerung: `Der kleine Zeiger zeigt auf die ${zahlwort(stunde)}. Es ist ${stunde} Uhr.`,
     warum: auswahl.map(h => (uhrenZurWahl ? `Diese Uhr zeigt ${h} Uhr.` : `Das ist die ${zahlwort(h)}.`)),
   };
 }
