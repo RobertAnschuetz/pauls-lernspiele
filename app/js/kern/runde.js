@@ -46,20 +46,23 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     if (aufgabe?.erklaerung) sprich(aufgabe.erklaerung);
   };
 
-  // Stufenknopf: ein Tipp, und es geht eine Stufe höher; die Runde beginnt neu.
-  // Er ist immer da – auch beim Vormachen und am Rundenende.
+  // Stufenwippe: ein Tipp, und es geht eine Stufe höher oder tiefer; die Runde beginnt neu.
+  // Sie ist immer da – auch beim Vormachen und am Rundenende.
   const stufenzahl = el('span', 'stufenzahl', '');
-  const hoch = knopf('rund hochknopf', [el('span', 'emoji', '⏫'), stufenzahl], () => steige());
+  const hoch = knopf('wippe', el('span', 'emoji', '🔼'), () => wechsle(1));
+  const runter = knopf('wippe', el('span', 'emoji', '🔽'), () => wechsle(-1));
+  const wippe = el('div', 'stufenwippe', [stufenzahl, el('div', 'wippenknoepfe', [hoch, runter])]);
   const zeigeStufe = () => {
     const stufe = stufeVon(stand, spiel.id);
     stufenzahl.textContent = String(stufe);
     hoch.style.visibility = stufe >= HOECHSTE_STUFE ? 'hidden' : '';
+    runter.style.visibility = stufe <= 1 ? 'hidden' : '';
   };
 
-  function steige() {
-    const stufe = stufeVon(stand, spiel.id);
-    if (beendet || stufe >= HOECHSTE_STUFE) return;
-    stand = setzeStufe(stand, spiel.id, stufe + 1);
+  function wechsle(schritt) {
+    const stufe = stufeVon(stand, spiel.id), neu = stufe + schritt;
+    if (beendet || neu < 1 || neu > HOECHSTE_STUFE) return;
+    stand = setzeStufe(stand, spiel.id, neu);
     beiStand(stand);
     // Alles, was zur alten Aufgabe gehört, ist hinfällig.
     lauf++;
@@ -72,9 +75,9 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     sterne.forEach(s => s.classList.remove('voll'));
     flaeche.replaceChildren();
     zeigeStufe();
-    ton('runde');
+    ton(schritt > 0 ? 'runde' : 'tipp');
     const mein = lauf;
-    sprich(`Stufe ${zahl(stufe + 1)}.`, { beiEnde: () => { if (mein === lauf) spaeter(naechste, 250); } });
+    sprich(`Stufe ${zahl(neu)}.`, { beiEnde: () => { if (mein === lauf) spaeter(naechste, 250); } });
   }
 
   const sterne = Array.from({ length: AUFGABEN_JE_RUNDE }, () => el('span', 'rundenstern', '⭐'));
@@ -92,7 +95,7 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
         erklaere();
       }),
     ]),
-    hoch,
+    wippe,
   ]);
   buehne.replaceChildren(el('section', 'ansicht runde spielfarbe', [kopf, flaeche]));
   buehne.firstChild.style.setProperty('--spielfarbe', spiel.farbe);
