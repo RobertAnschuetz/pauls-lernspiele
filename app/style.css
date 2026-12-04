@@ -122,10 +122,9 @@ button:disabled { opacity: 0.3; }
 
 .rundenkopf { display: flex; justify-content: space-between; align-items: center; gap: var(--rand); }
 .rundenkopf.still .kopfrechts { visibility: hidden; }
-/* Stufenknopf: zeigt die Stufe; gedrückt halten füllt den Ring, dann geht es eine Stufe höher. */
-.stufenknopf { position: relative; transition: box-shadow 120ms; }
-.stufenknopf.gehalten { box-shadow: 0 0 0 10px #ffcf3f; transition: box-shadow 800ms linear; }
-.stufenzahl { position: absolute; right: -4px; bottom: -4px; min-width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #3a2e39; color: #fff; font-size: 19px; font-weight: 800; }
+/* Stufenknopf: zeigt die Stufe; ein Tipp, und es geht eine Stufe höher. */
+.hochknopf { position: relative; flex: none; }
+.stufenzahl { position: absolute; right: 0; bottom: -4px; min-width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #3a2e39; color: #fff; font-size: 19px; font-weight: 800; }
 .kopfrechts { display: flex; gap: 14px; min-width: var(--ziel); justify-content: flex-end; }
 
 .rundensterne { display: flex; gap: clamp(4px, 1.4vmin, 14px); }

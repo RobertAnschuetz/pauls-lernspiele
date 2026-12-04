@@ -11,7 +11,6 @@ import { sprechdauer, zahl } from './sprechen.js';
 import { LOB } from './saetze.js';
 
 const PAUSE_NACH_RICHTIG = 1100;
-const HALTEN_FUER_STUFE = 800; // so lange muss der Stufenknopf gedrückt bleiben (kein Versehen)
 const HOECHSTENS_VORMACHEN = 2; // je Runde, damit das Zuschauen nicht überwiegt
 
 // stand: aktueller Stand. beiStand(stand): sichern. beiEnde('nochmal' | 'start' | 'weiter'): Runde verlassen.
@@ -47,27 +46,19 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     if (aufgabe?.erklaerung) sprich(aufgabe.erklaerung);
   };
 
-  // Stufenknopf: kurz gedrückt halten, dann geht es eine Stufe höher und die Runde beginnt neu.
+  // Stufenknopf: ein Tipp, und es geht eine Stufe höher; die Runde beginnt neu.
+  // Er ist immer da – auch beim Vormachen und am Rundenende.
   const stufenzahl = el('span', 'stufenzahl', '');
-  const hoch = knopf('rund stufenknopf', [el('span', 'emoji', '⏫'), stufenzahl], () => {});
+  const hoch = knopf('rund hochknopf', [el('span', 'emoji', '⏫'), stufenzahl], () => steige());
   const zeigeStufe = () => {
     const stufe = stufeVon(stand, spiel.id);
     stufenzahl.textContent = String(stufe);
     hoch.style.visibility = stufe >= HOECHSTE_STUFE ? 'hidden' : '';
   };
-  let halte = null;
-  const lass = () => { clearTimeout(halte); halte = null; hoch.classList.remove('gehalten'); };
-  hoch.addEventListener('pointerdown', () => {
-    lass();
-    if (vorfuehrung || r.fertig || beendet) return;
-    hoch.classList.add('gehalten');
-    halte = setTimeout(() => { lass(); steige(); }, HALTEN_FUER_STUFE);
-  });
-  for (const ereignis of ['pointerup', 'pointerleave', 'pointercancel']) hoch.addEventListener(ereignis, lass);
 
   function steige() {
     const stufe = stufeVon(stand, spiel.id);
-    if (beendet || vorfuehrung || r.fertig || stufe >= HOECHSTE_STUFE) return;
+    if (beendet || stufe >= HOECHSTE_STUFE) return;
     stand = setzeStufe(stand, spiel.id, stufe + 1);
     beiStand(stand);
     // Alles, was zur alten Aufgabe gehört, ist hinfällig.
@@ -75,6 +66,8 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     uhren.forEach(clearTimeout);
     uhren.clear();
     handWeg();
+    vorfuehrung = false;
+    kopf.classList.remove('still');
     r = neueRunde();
     sterne.forEach(s => s.classList.remove('voll'));
     flaeche.replaceChildren();
@@ -90,7 +83,6 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
     knopf('rund', '🏠', () => verlasse('start')),
     el('div', 'rundensterne', sterne),
     el('div', 'kopfrechts', [
-      hoch,
       knopf('rund', '🔊', () => { if (aufgabe && !vorfuehrung && !r.gesperrt) sprich(aufgabe.ansage); }),
       knopf('rund', '💡', () => {
         if (vorfuehrung || r.gesperrt || r.fertig) return;
@@ -100,6 +92,7 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
         erklaere();
       }),
     ]),
+    hoch,
   ]);
   buehne.replaceChildren(el('section', 'ansicht runde spielfarbe', [kopf, flaeche]));
   buehne.firstChild.style.setProperty('--spielfarbe', spiel.farbe);
@@ -195,28 +188,30 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
   // Zeigen, bevor geübt wird: Die App löst eine Aufgabe dieser Art vor und sagt, warum.
   // Zählt nicht als Aufgabe und gibt keinen Stern.
   function vormachen(schluessel) {
+    const mein = lauf; // nach einem Stufensprung ist diese Vorführung hinfällig
+    const noch = (fn) => () => { if (mein === lauf) fn(); };
     vorfuehrung = true;
     vorgemacht++;
     kopf.classList.add('still');
     male('vorfuehrung');
     sprich(`Schau zu, ich zeige es dir. ${aufgabe.ansage}`, {
-      beiEnde: () => spaeter(() => {
+      beiEnde: noch(() => spaeter(() => {
         aktuell.hilfe?.();
         zeigeGrund();
         sprich(aufgabe.erklaerung, {
-          beiEnde: () => spaeter(() => {
+          beiEnde: noch(() => spaeter(() => {
             stand = { ...stand, gesehen: { ...stand.gesehen, [schluessel]: true } };
             beiStand(stand);
             sprich('Jetzt bist du dran.', {
-              beiEnde: () => spaeter(() => {
+              beiEnde: noch(() => spaeter(() => {
                 vorfuehrung = false;
                 kopf.classList.remove('still');
                 naechste();
-              }, 300),
+              }, 300)),
             });
-          }, 900),
+          }, 900)),
         });
-      }, 500),
+      }, 500)),
     });
   }
 
