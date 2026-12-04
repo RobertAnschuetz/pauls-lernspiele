@@ -3,7 +3,8 @@ import { el } from '../kern/dom.js';
 
 export const N = 1, O = 2, S = 4, W = 8;
 const RICHTUNGEN = [[0, -1, N, S], [1, 0, O, W], [0, 1, S, N], [-1, 0, W, O]];
-const SEITE = [4, 5, 6, 7, 8], HINDERNISSE = [0, 0, 2, 3, 4];
+const SEITE = [6, 7, 8, 9, 10], HINDERNISSE = [0, 2, 3, 4, 5];
+const ENTWUERFE = 12; // so viele Labyrinthe werden gegraben; das verzwickteste wird genommen
 const PAARE = [['🐭', '🧀'], ['🐶', '🦴'], ['🐰', '🥕'], ['🐝', '🌸'], ['🐵', '🍌'], ['🚗', '🏠']];
 const STEIN = '🪨';
 
@@ -38,11 +39,14 @@ function grabe(n, zufall) {
   const besucht = new Set([0]);
   const stapel = [[0, 0]];
   while (stapel.length) {
-    const [x, y] = stapel[stapel.length - 1];
+    // Meist geht es am Ende des Gangs weiter. Ab und zu zweigt mittendrin ein neuer Gang ab:
+    // Das gibt mehr Abzweigungen und Sackgassen als ein einziger langer Schlauch.
+    const stelle = zufall.zahl() < 0.3 ? zufall.ganz(0, stapel.length - 1) : stapel.length - 1;
+    const [x, y] = stapel[stelle];
     const frei = RICHTUNGEN
       .map(([dx, dy, wand, gegen]) => ({ x: x + dx, y: y + dy, wand, gegen }))
       .filter(r => r.x >= 0 && r.y >= 0 && r.x < n && r.y < n && !besucht.has(r.y * n + r.x));
-    if (!frei.length) { stapel.pop(); continue; }
+    if (!frei.length) { stapel.splice(stelle, 1); continue; }
     const r = zufall.wahl(frei);
     waende[y * n + x] &= ~r.wand;
     waende[r.y * n + r.x] &= ~r.gegen;
@@ -52,11 +56,29 @@ function grabe(n, zufall) {
   return waende;
 }
 
+// Wie verzwickt ist der Weg? Lang soll er sein und an vielen Abzweigungen vorbeiführen.
+export function schwierigkeit(aufgabe) {
+  const weg = findeWeg(aufgabe, aufgabe.start);
+  const offen = ([x, y]) => 4 - [N, O, S, W].filter(w => aufgabe.waende[y * aufgabe.breite + x] & w).length;
+  const abzweigungen = weg.slice(0, -1).filter((p, i) => offen(p) >= (i === 0 ? 2 : 3)).length;
+  return weg.length + 3 * abzweigungen;
+}
+
+function verzwicktes(n, zufall) {
+  let bestes = null, wert = -1;
+  for (let i = 0; i < ENTWUERFE; i++) {
+    const entwurf = { breite: n, hoehe: n, waende: grabe(n, zufall), start: [0, 0], ziel: [n - 1, n - 1], hindernisse: [] };
+    const w = schwierigkeit(entwurf);
+    if (w > wert) { bestes = entwurf; wert = w; }
+  }
+  return bestes;
+}
+
 function neueAufgabe(stufe, zufall) {
   const n = SEITE[stufe - 1], anzahl = HINDERNISSE[stufe - 1];
   const [figur, zielBild] = zufall.wahl(PAARE);
   for (;;) {
-    const aufgabe = { breite: n, hoehe: n, waende: grabe(n, zufall), start: [0, 0], ziel: [n - 1, n - 1], hindernisse: [] };
+    const aufgabe = verzwicktes(n, zufall);
     const aufWeg = new Set(findeWeg(aufgabe, aufgabe.start).map(p => p.join(',')));
     const frei = [];
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!aufWeg.has(`${x},${y}`)) frei.push([x, y]);

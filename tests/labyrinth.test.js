@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import labyrinth, { findeWeg, N, O, S, W } from '../app/js/spiele/labyrinth.js';
+import labyrinth, { findeWeg, schwierigkeit, N, O, S, W } from '../app/js/spiele/labyrinth.js';
 import { fuerAlle } from './hilfe.js';
 
-const SEITE = [4, 5, 6, 7, 8], HINDERNISSE = [0, 0, 2, 3, 4];
+const SEITE = [6, 7, 8, 9, 10], HINDERNISSE = [0, 2, 3, 4, 5];
 
 test('Größe und Zahl der Hindernisse je Stufe', () => {
   fuerAlle(labyrinth, (a, stufe) => {
@@ -46,6 +46,17 @@ test('es gibt einen Weg vom Start zum Ziel, ohne Hindernis', () => {
       assert.ok(!(a.waende[y0 * a.breite + x0] & wand));
     }
   }, 80);
+});
+
+test('schon die erste Stufe verlangt Umwege und Entscheidungen', () => {
+  let weg = 0, wert = 0, anzahl = 0;
+  fuerAlle(labyrinth, (a, stufe) => {
+    if (stufe !== 1) return;
+    weg += findeWeg(a, a.start).length; wert += schwierigkeit(a); anzahl++;
+  }, 80);
+  // Der kürzeste denkbare Weg in einem 6×6-Feld hat 11 Felder.
+  assert.ok(weg / anzahl >= 16, `mittlere Weglänge nur ${weg / anzahl}`);
+  assert.ok((wert - weg) / anzahl / 3 >= 3, `im Mittel nur ${(wert - weg) / anzahl / 3} Abzweigungen`);
 });
 
 test('findeWeg findet auch von unterwegs zum Ziel und gibt am Ziel nur das Ziel zurück', () => {
