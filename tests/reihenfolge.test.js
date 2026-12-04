@@ -5,12 +5,12 @@ import { ABLAEUFE } from '../app/js/kern/daten.js';
 import { fuerAlle } from './hilfe.js';
 
 const ANZAHL = [3, 4, 5, 6, 7];
-const ERLAUBT = [['ablauf', 'groesse'], ['ablauf', 'groesse', 'zahlen'], ['ablauf', 'groesse', 'zahlen'], ['groesse', 'zahlen'], ['groesse', 'zahlen']];
+const ERLAUBT = [['ablauf', 'groesse'], ['ablauf', 'groesse', 'zahlen'], ['groesse', 'zahlen'], ['groesse', 'zahlen'], ['groesse', 'zahlen']];
 const geordnet = (a) => [...a.karten].sort((x, y) => x.rang - y.rang);
 
 test('Anzahl je Stufe, Ränge 0 bis n−1 je einmal, nicht schon sortiert', () => {
   fuerAlle(reihenfolge, (a, stufe) => {
-    const n = ANZAHL[stufe - 1];
+    const n = a.art === 'groesse' ? Math.min(ANZAHL[stufe - 1], 5) : ANZAHL[stufe - 1];
     assert.equal(a.karten.length, n);
     assert.deepEqual(a.karten.map(k => k.rang).sort((x, y) => x - y), [...Array(n).keys()]);
     assert.ok(a.karten.some((k, i) => k.rang !== i));
@@ -29,6 +29,7 @@ test('groesse: gleiches Bild, verschiedene Größen, Rang folgt der Größe', ()
     assert.equal(new Set(a.karten.map(k => k.bild)).size, 1);
     const g = geordnet(a).map(k => k.groesse);
     for (let i = 1; i < g.length; i++) assert.ok(g[i] > g[i - 1] + 0.05, 'Größen müssen unterscheidbar sein');
+    assert.ok(g.length <= 5, 'höchstens fünf Größen');
     assert.ok(g[0] >= 0.3 && g.at(-1) <= 1);
   });
 });

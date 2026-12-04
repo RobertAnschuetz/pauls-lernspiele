@@ -208,6 +208,16 @@ svg.form { width: 1em; height: 1em; display: block; }
 }
 .korb.nah { background: #fff; border-style: solid; }
 .korbsymbol { font-size: clamp(60px, 13vmin, 120px); flex: none; }
+/* Wasserbecken für „schwimmt oben" und „geht unter": Das Zeichen liegt auf dem Wasser oder am Grund. */
+.korbszene {
+  flex: none; position: relative; overflow: hidden;
+  width: clamp(84px, 17vmin, 150px); height: clamp(100px, 20vmin, 180px);
+  border-radius: 10px 10px 26px 26px; border: 5px solid #2f7fb8; border-top: none;
+  background: linear-gradient(#eef8ff 0 36%, #63bdf2 36% 100%);
+}
+.korbszene .emoji { position: absolute; left: 50%; translate: -50% 0; font-size: clamp(40px, 8.5vmin, 76px); line-height: 1; }
+.korbszene.oben .emoji { top: 6%; }
+.korbszene.unten .emoji { bottom: 3%; }
 .korbinhalt { display: flex; flex-wrap: wrap; align-content: center; gap: 2px; }
 
 /* ---------- Rundenende ---------- */
@@ -427,6 +437,8 @@ svg.labyrinth { width: 100%; height: 100%; touch-action: none; }
 /* Eine wachsende Stufe zeigt: hier kommt das Kleinste hin, dort das Größte. */
 .platzstufe { position: absolute; left: 22%; right: 22%; bottom: 12%; height: calc(var(--stufe) * 70%); border-radius: 8px 8px 4px 4px; background: var(--spielfarbe); background: color-mix(in srgb, var(--spielfarbe) 55%, #fff); opacity: 0.55; }
 .platz.belegt .platzstufe { display: none; }
+/* Ablauf: Die Felder sind durchgezählt, damit klar ist, wo die Geschichte anfängt. */
+.platzzahl { font-size: calc(var(--bild) * 0.6); font-weight: 800; line-height: 1; color: var(--spielfarbe); color: color-mix(in srgb, var(--spielfarbe) 70%, #000); opacity: 0.45; }
 .ordnekarte.liegt { box-shadow: none; background: none; pointer-events: none; }
 .kartenzahl { font-size: 0.8em; line-height: 1; }
 .ordnen.n6 { --bild: clamp(46px, 9.4vw, 104px); }

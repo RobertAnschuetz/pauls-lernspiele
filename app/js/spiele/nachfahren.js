@@ -32,7 +32,8 @@ function neueAufgabe(stufe, zufall) {
   if (art === 'ziffer') ansage = `Das ist die ${zahlwort(Number(name))}. Schreibe sie mit dem Finger nach.`;
   if (art === 'buchstabe') ansage = `Das ist ein ${name} wie ${WIE[name]}. Schreibe es mit dem Finger nach.`;
   if (streng) ansage += ' Setze den Finger bei jedem Strich erst am Ende ab.';
-  return { art, name, striche, streng, ansage };
+  // In den ersten Stufen muss der Finger näher an der Linie bleiben: Abkürzen geht nicht mehr.
+  return { art, name, striche, streng, radius: streng ? 11 : stufe <= 2 ? 10 : 14, ansage };
 }
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -44,7 +45,7 @@ const svg = (tag, eigenschaften = {}) => {
 const alsPunkte = (p) => p.map(q => q.join(',')).join(' ');
 
 function zeige(aufgabe, flaeche, runde) {
-  const radius = aufgabe.streng ? 11 : 14;
+  const radius = aufgabe.radius;
   const bildflaeche = svg('svg', { viewBox: `${-RAND} ${-RAND} ${BREITE + 2 * RAND} ${HOEHE + 2 * RAND}`, class: 'spurbild' });
   const vorlage = aufgabe.striche.map(s => svg('polyline', { points: alsPunkte(s), class: 'spurvorlage' }));
   const fertig = aufgabe.striche.map(() => svg('polyline', { class: 'spurfarbe' }));

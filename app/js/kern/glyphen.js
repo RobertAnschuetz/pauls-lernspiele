@@ -5,13 +5,15 @@
 export const BREITE = 100, HOEHE = 140;
 
 export const LINIEN = {
-  waagerecht: ['M10 70 L90 70'],
-  senkrecht: ['M50 15 L50 125'],
-  schraeg: ['M12 120 L88 20'],
-  zickzack: ['M8 100 L28 40 L48 100 L68 40 L90 100'],
-  welle: ['M8 70 C20 20 40 20 50 70 C60 120 80 120 92 70'],
-  bogen: ['M10 115 C10 5 90 5 90 115'],
+  // Schwungübungen wie im Vorschulheft: lang genug, dass der Finger mehrmals die Richtung wechselt.
+  zickzack: ['M8 110 L25 40 L42 110 L59 40 L76 110 L92 40'],
+  welle: ['M6 70 C14 25 26 25 34 70 C42 115 54 115 62 70 C70 25 82 25 92 70'],
   treppe: ['M10 115 L10 85 L36 85 L36 55 L64 55 L64 25 L90 25'],
+  zinnen: ['M8 105 L8 55 L30 55 L30 105 L52 105 L52 55 L74 55 L74 105 L92 105'],
+  berge: ['M6 115 L26 45 L40 85 L58 20 L74 85 L84 60 L94 115'],
+  schlaufen: ['M6 100 C30 100 45 25 30 25 C15 25 30 100 52 100 C74 100 89 25 74 25 C59 25 72 100 94 100'],
+  eckenschnecke: ['M52 72 L52 94 L30 94 L30 50 L74 50 L74 116 L8 116 L8 28 L92 28'],
+  boegen: ['M8 105 C8 35 36 35 36 105 C36 35 64 35 64 105 C64 35 92 35 92 105'],
 };
 
 export const FORMEN_SPUR = {
@@ -19,6 +21,8 @@ export const FORMEN_SPUR = {
   quadrat: ['M20 30 L80 30 L80 100 L20 100 L20 30'],
   dreieck: ['M50 20 L88 115 L12 115 L50 20'],
   haus: ['M20 120 L20 60 L50 25 L80 60 L80 120 L20 120'],
+  stern: ['M50 14 L61 52 L92 52 L67 76 L77 116 L50 92 L23 116 L33 76 L8 52 L39 52 L50 14'],
+  pfeil: ['M8 55 L55 55 L55 30 L94 70 L55 110 L55 85 L8 85 L8 55'],
   herz: ['M50 122 C5 88 5 32 30 30 C42 30 50 42 50 52 C50 42 58 30 70 30 C95 32 95 88 50 122'],
   schnecke: ['M50 70 C50 55 68 55 68 70 C68 92 34 92 34 68 C34 35 85 38 84 72 C84 118 16 115 16 68'],
   acht: ['M50 68 C15 55 20 12 50 12 C80 12 85 55 50 68 C10 82 12 128 50 128 C88 128 90 82 50 68'],

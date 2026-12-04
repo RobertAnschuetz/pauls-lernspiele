@@ -18,6 +18,7 @@ export function sammle(durchlaeufe = 6000) {
         merke(a.ansage);
         merke(a.erklaerung);
         for (const w of a.warum ?? []) merke(w);
+        for (const k of a.koerbe ?? []) merke(k.hier);
       }
     }
     merke(spiel.nachRunde);

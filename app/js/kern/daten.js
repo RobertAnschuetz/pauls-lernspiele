@@ -13,36 +13,52 @@ export const GRUPPEN = {
   spielzeug: { emoji: ['🧸', '🪁', '🎈', '⚽', '🪀', '🎲', '🧩', '🪃'], nah: ['werkzeug', 'kleidung'] },
 };
 
+// satz: sagt, wohin ein Ding gehört (bei einem Fehlgriff und bei der Hilfe).
+// hier: sagt, was in diesen Korb kommt (beim Antippen des Korbs).
+// In jedem Korb liegen nur Dinge, bei denen ein Kind nicht lange überlegen muss.
 export const SORTIER_THEMEN = {
   warmkalt: {
-    koerbe: [{ symbol: '🔥', wort: 'warm' }, { symbol: '❄️', wort: 'kalt' }],
+    koerbe: [
+      { symbol: '🔥', wort: 'warm', satz: 'Das ist warm.', hier: 'Hier kommt alles hin, was warm ist.' },
+      { symbol: '❄️', wort: 'kalt', satz: 'Das ist kalt.', hier: 'Hier kommt alles hin, was kalt ist.' },
+    ],
     dinge: [
-      ['☀️', '🕯️', '☕', '🍲', '🌋', '🥵', '♨️', '🍳', '🏜️'],
-      ['🧊', '⛄', '🍦', '🍧', '🏔️', '🥶', '🐧', '⛸️', '🌨️'],
+      ['☀️', '🕯️', '☕', '🍲', '🌋', '🥵', '🍵', '🍳', '🏜️'],
+      ['🧊', '⛄', '🍦', '🍧', '🏔️', '🥶', '🐧', '🐻‍❄️', '🌨️'],
     ],
     ansage: 'Was ist warm? Was ist kalt? Zieh alles an den richtigen Platz.',
   },
   suesssalzig: {
-    koerbe: [{ symbol: '🍭', wort: 'süß' }, { symbol: '🧂', wort: 'salzig' }],
+    koerbe: [
+      { symbol: '🍭', wort: 'süß', satz: 'Das schmeckt süß.', hier: 'Hier kommt alles hin, was süß schmeckt.' },
+      { symbol: '🧂', wort: 'salzig', satz: 'Das schmeckt salzig.', hier: 'Hier kommt alles hin, was salzig schmeckt.' },
+    ],
     dinge: [
-      ['🍰', '🍬', '🍫', '🍩', '🍪', '🧁', '🍯', '🍓', '🍦'],
-      ['🥨', '🍟', '🍕', '🥓', '🧀', '🌭', '🥜', '🍿', '🫒'],
+      ['🍰', '🍬', '🍫', '🍩', '🍪', '🧁', '🍯', '🍮', '🍦'],
+      ['🥨', '🍟', '🍕', '🥓', '🍔', '🌭', '🥜', '🍿', '🍗'],
     ],
     ansage: 'Was schmeckt süß? Was schmeckt salzig? Zieh alles an den richtigen Platz.',
   },
   lautleise: {
-    koerbe: [{ symbol: '📢', wort: 'laut' }, { symbol: '🤫', wort: 'leise' }],
+    koerbe: [
+      { symbol: '📢', wort: 'laut', satz: 'Das ist laut.', hier: 'Hier kommt alles hin, was laut ist.' },
+      { symbol: '🤫', wort: 'leise', satz: 'Das ist leise.', hier: 'Hier kommt alles hin, was leise ist.' },
+    ],
     dinge: [
-      ['🥁', '🚒', '✈️', '🎺', '🚨', '🦁', '🎆', '🚂', '⚡'],
-      ['🐌', '🐟', '🦋', '🐢', '😴', '🪶', '🐭', '🌙', '🐞'],
+      ['🥁', '🚒', '✈️', '🎺', '🚨', '🦁', '🚁', '🚂', '🔔'],
+      ['🐌', '🐟', '🦋', '🐢', '😴', '🪶', '🐭', '🐜', '🐞'],
     ],
     ansage: 'Was ist laut? Was ist leise? Zieh alles an den richtigen Platz.',
   },
   schwimmtsinkt: {
-    koerbe: [{ symbol: '🌊', wort: 'schwimmt' }, { symbol: '⚓', wort: 'geht unter' }],
+    // Die Körbe zeigen ein Wasserbecken: links liegt etwas oben auf dem Wasser, rechts am Grund.
+    koerbe: [
+      { symbol: '🛟', szene: 'oben', wort: 'schwimmt', satz: 'Das schwimmt oben.', hier: 'Hier kommt alles hin, was oben auf dem Wasser schwimmt.' },
+      { symbol: '⚓', szene: 'unten', wort: 'geht unter', satz: 'Das geht unter.', hier: 'Hier kommt alles hin, was im Wasser untergeht.' },
+    ],
     dinge: [
-      ['⛵', '🦆', '🍃', '🪵', '🎈', '⚽', '🛟', '🍎', '🪶'],
-      ['🪨', '🔑', '🪙', '🔨', '⚙️', '🔩', '🥄', '🧱', '💎'],
+      ['⛵', '🦆', '🍃', '🪵', '🚤', '⚽', '🦢', '🛶', '🏄'],
+      ['🪨', '🔑', '🪙', '🔨', '⚙️', '🔩', '🥄', '🧱', '🔧'],
     ],
     ansage: 'Was schwimmt oben auf dem Wasser? Was geht unter? Zieh alles an den richtigen Platz.',
   },
@@ -64,14 +80,14 @@ export const PAAR_THEMEN = {
 };
 
 // Jede Zeile ist eine Geschichte in der richtigen Reihenfolge.
+// Nur Geschichten, die ein Kind aus dem Alltag kennt und deren Bilder sich deutlich unterscheiden.
 export const ABLAEUFE = [
   ['🥚', '🐣', '🐥', '🐔'],
   ['🌰', '🌱', '🌳'],
   ['🌅', '☀️', '🌙'],
-  ['🌑', '🌒', '🌓', '🌔', '🌕'],
   ['👶', '🧒', '🧑', '🧓'],
   ['🧱', '🏗️', '🏠'],
-  ['🌾', '🍞', '🥪'],
+  ['☁️', '🌧️', '🌈'],
 ];
 
 export const STICKER = [
