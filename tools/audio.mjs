@@ -11,6 +11,9 @@
 //   AZURE_SPEECH_REGION  ihre Region, z. B. westeurope oder germanywestcentral
 //   AZURE_SPEECH_VOICE   Stimme, voreingestellt de-DE-KatjaNeural
 //
+// Statt Umgebungsvariablen geht auch die Datei azure-schluessel.txt im Projektordner (wird nie
+// hochgeladen), mit je einer Zeile NAME=Wert. Umgebungsvariablen haben Vorrang.
+//
 // Rohaufnahmen bleiben in audio-roh/ liegen: Ein zweiter Lauf erzeugt nur, was fehlt.
 import { mkdirSync, existsSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -32,13 +35,22 @@ const PROBESTIMMEN = [
 ];
 const PROBETEXT = 'Hallo! Wo ist das M? M wie Maus. Banane. Was reimt sich auf Hose? Dose, Hase oder Tisch? Super gemacht!';
 
+// Schlüsseldatei lesen, ohne ihren Inhalt je auszugeben.
+const SCHLUESSELDATEI = path.join(wurzel, 'azure-schluessel.txt');
+if (existsSync(SCHLUESSELDATEI)) {
+  for (const zeile of readFileSync(SCHLUESSELDATEI, 'utf8').split(/\r?\n/)) {
+    const m = zeile.match(/^\s*(AZURE_SPEECH_(?:KEY|REGION|VOICE))\s*=\s*(.*?)\s*$/);
+    if (m && m[2] && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}
+
 const modus = process.argv[2] ?? 'alles';
 const stimme = process.env.AZURE_SPEECH_VOICE || 'de-DE-KatjaNeural';
 const warte = (ms) => new Promise(gut => setTimeout(gut, ms));
 
 function pruefeSchluessel() {
   if (!process.env.AZURE_SPEECH_KEY || !process.env.AZURE_SPEECH_REGION) {
-    console.error('Es fehlen AZURE_SPEECH_KEY und AZURE_SPEECH_REGION. Siehe Kopf dieser Datei.');
+    console.error('Es fehlen AZURE_SPEECH_KEY und AZURE_SPEECH_REGION (Umgebung oder azure-schluessel.txt). Siehe Kopf dieser Datei.');
     process.exit(1);
   }
 }
