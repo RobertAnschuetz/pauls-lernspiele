@@ -4,6 +4,7 @@ import { erzeugeZufall } from './kern/zufall.js';
 import { starteRunde } from './kern/runde.js';
 import { setzeTon, weckeTon } from './kern/rueckmeldung.js';
 import { setzeVorlesen, setzeSprache, sprich } from './kern/sprache.js';
+import { ladeAufnahmen } from './kern/aufnahmen.js';
 import { heute, holeReise, reiseSchritt, auftragFuer } from './kern/reise.js';
 import { SPIELE } from './spiele/index.js';
 import { zeigeStart } from './ansicht/start.js';
@@ -90,3 +91,5 @@ if ('serviceWorker' in navigator && (!lokal || location.search.includes('sw'))) 
 
 uebernimm(stand);
 start();
+// Die aufgenommene Stimme lädt im Hintergrund; bis dahin liest das Gerät vor.
+ladeAufnahmen();

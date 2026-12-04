@@ -6,6 +6,7 @@ import { uebersicht } from '../kern/bereiche.js';
 import { einteilung } from '../kern/lernstand.js';
 import { deutscheStimmen, waehleStimme, istKunststimme, TEMPI } from '../kern/stimme.js';
 import { sprich } from '../kern/sprache.js';
+import { anzahlAufnahmen } from '../kern/aufnahmen.js';
 
 const PROBE = 'Hallo Paul. Maus und Mond fangen beide mit M an. Drei und zwei sind zusammen fünf.';
 
@@ -120,7 +121,17 @@ export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
         ]),
       ]);
     };
+    const aufnahmen = anzahlAufnahmen();
     const stimmteil = [
+      el('div', 'elternzeile', [
+        el('div', 'elterntext', [
+          el('span', 'spielname', 'Aufgenommene Stimme'),
+          el('span', 'spielangaben', aufnahmen
+            ? `aktiv: ${aufnahmen} Aufnahmen. Die Stimmen des Geräts lesen nur noch, wofür es keine Aufnahme gibt.`
+            : 'nicht vorhanden oder noch nicht geladen: Das Gerät liest vor.'),
+        ]),
+        ...(aufnahmen ? [el('div', 'stufenwahl', [knopf('schalter', '▶ Probe', () => sprich('Super gemacht! Jetzt bist du dran.'))])] : []),
+      ]),
       el('p', 'elternhinweis', 'Klingt die Stimme blechern oder ist sie schwer zu verstehen? Auf dem iPad lassen sich bessere Stimmen laden: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch. Dort eine Stimme mit dem Zusatz „Erweitert" oder „Premium" laden, die App neu öffnen, hier mit „Probe" anhören und wählen.'),
       stimmzeile('', 'Automatisch', automatisch ? `nimmt zurzeit: ${automatisch.name}` : 'auf diesem Gerät wurde keine deutsche Stimme gefunden'),
       ...stimmen.map(s => stimmzeile(s.name, s.name, istKunststimme(s) ? 'klingt künstlich' : '')),

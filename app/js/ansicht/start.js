@@ -50,7 +50,8 @@ export function zeigeStart(buehne, stand, { spiel, album, eltern, reise, reiseWe
 
   buehne.replaceChildren(el('section', 'ansicht start', [
     el('header', 'startkopf', kopf),
-    el('div', 'kacheln kern', kern.map(kachel)),
-    el('div', 'kacheln knobel', knobel.map(kachel)),
+    // Ein Bild vor jeder Gruppe sagt, was dort zu finden ist: oben Lernen, unten Knobeln.
+    el('div', 'gruppe kern', [el('span', 'gruppenbild emoji', '🎓'), el('div', 'kacheln kern', kern.map(kachel))]),
+    el('div', 'gruppe knobel', [el('span', 'gruppenbild emoji', '🧩'), el('div', 'kacheln knobel', knobel.map(kachel))]),
   ]));
 }

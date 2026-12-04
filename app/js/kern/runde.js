@@ -8,8 +8,8 @@ import { el, knopf } from './dom.js';
 import { ton, wackle, konfetti, zeigeHand, huepfe } from './rueckmeldung.js';
 import { sprich, schweige } from './sprache.js';
 import { sprechdauer } from './sprechen.js';
+import { LOB } from './saetze.js';
 
-const LOB = ['Super gemacht!', 'Toll, Paul!', 'Klasse!'];
 const PAUSE_NACH_RICHTIG = 1100;
 const HOECHSTENS_VORMACHEN = 2; // je Runde, damit das Zuschauen nicht überwiegt
 

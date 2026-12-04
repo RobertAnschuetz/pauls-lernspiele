@@ -62,8 +62,8 @@ export const WOERTER = ROH.map(([emoji, wort, anlaut, silben, reim = null]) =>
 // Satz über den Wortanfang. Lautgruppen wie Sch oder St werden nicht genannt: Die Stimme würde sie buchstabieren.
 export const faengtAn = (w) => (w.anlaut.length === 1 ? `${w.wort} fängt mit ${w.anlaut} an.` : `${w.wort} fängt anders an.`);
 export const fangenGleichAn = (a, b) => (a.anlaut.length === 1
-  ? `${a.wort} und ${b.wort} fangen beide mit ${a.anlaut} an.`
-  : `${a.wort} und ${b.wort} fangen gleich an. Hör genau hin: ${a.wort}, ${b.wort}.`);
+  ? `${a.wort}, |${b.wort}. Beide fangen mit ${a.anlaut} an.`
+  : `${a.wort}, |${b.wort}. Beide fangen gleich an. Hör genau hin: ${a.wort}, |${b.wort}.`);
 
 export const reimgruppe = (name) => WOERTER.filter(w => w.reim === name);
 export const REIMGRUPPEN = [...new Set(WOERTER.map(w => w.reim).filter(Boolean))];

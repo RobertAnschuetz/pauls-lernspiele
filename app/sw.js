@@ -2,7 +2,7 @@
 // Geantwortet wird sofort aus dem Zwischenspeicher; im Hintergrund wird die Datei
 // aufgefrischt, sodass eine neue Fassung beim übernächsten Start da ist.
 // Wer Dateien hinzufügt oder entfernt, zählt VERSION hoch und pflegt DATEIEN.
-const VERSION = 'lernspiele-9';
+const VERSION = 'lernspiele-10';
 const DATEIEN = [
   './',
   'index.html',
@@ -23,9 +23,11 @@ const DATEIEN = [
   'js/kern/glyphen.js',
   'js/kern/lernstand.js',
   'js/kern/reise.js',
+  'js/kern/aufnahmen.js',
   'js/kern/rueckmeldung.js',
   'js/kern/runde.js',
   'js/kern/rundenlogik.js',
+  'js/kern/saetze.js',
   'js/kern/speicher.js',
   'js/kern/sprache.js',
   'js/kern/sprechen.js',
@@ -66,14 +68,16 @@ self.addEventListener('install', (ereignis) => {
 self.addEventListener('activate', (ereignis) => {
   ereignis.waitUntil(
     caches.keys()
-      .then(namen => Promise.all(namen.filter(n => n !== VERSION).map(n => caches.delete(n))))
+      .then(namen => Promise.all(namen.filter(n => n !== VERSION && n !== 'lernspiele-ton').map(n => caches.delete(n))))
       .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener('fetch', (ereignis) => {
   const anfrage = ereignis.request;
-  if (anfrage.method !== 'GET' || new URL(anfrage.url).origin !== self.location.origin) return;
+  const adresse = new URL(anfrage.url);
+  if (anfrage.method !== 'GET' || adresse.origin !== self.location.origin) return;
+  if (adresse.pathname.includes('/audio/')) { ereignis.respondWith(ton(anfrage, adresse)); return; }
   ereignis.respondWith(
     caches.open(VERSION).then(async (speicher) => {
       const vorhanden = await speicher.match(anfrage, { ignoreSearch: true });
@@ -86,3 +90,23 @@ self.addEventListener('fetch', (ereignis) => {
     }),
   );
 });
+
+// Die aufgenommene Stimme ist groß und ändert sich selten: Sie liegt in einem eigenen Speicher,
+// der einen Versionswechsel der App übersteht. Pakete tragen ihren Inhalt im Namen und werden
+// deshalb nie aufgefrischt; das Verzeichnis kommt frisch aus dem Netz, wenn es eins gibt.
+async function ton(anfrage, adresse) {
+  const speicher = await caches.open('lernspiele-ton');
+  if (adresse.pathname.endsWith('.bin')) {
+    const vorhanden = await speicher.match(anfrage);
+    if (vorhanden) return vorhanden;
+  }
+  try {
+    const antwort = await fetch(anfrage);
+    if (antwort.ok) speicher.put(anfrage, antwort.clone());
+    return antwort;
+  } catch (fehler) {
+    const vorhanden = await speicher.match(anfrage);
+    if (vorhanden) return vorhanden;
+    throw fehler;
+  }
+}

@@ -18,7 +18,7 @@ test('der Zwischenspeicher hat einen Versionsnamen', () => {
 });
 
 test('jede Datei der App wird für den Offline-Betrieb vorgehalten', () => {
-  const noetig = alleDateien(app).filter(d => d !== 'sw.js' && d !== 'icons/icon.svg');
+  const noetig = alleDateien(app).filter(d => d !== 'sw.js' && d !== 'icons/icon.svg' && !d.startsWith('audio/'));
   for (const d of noetig) assert.ok(liste.includes(d), `${d} fehlt in DATEIEN`);
   assert.ok(liste.includes('./'));
 });

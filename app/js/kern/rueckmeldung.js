@@ -17,6 +17,9 @@ export function weckeTon() {
   } catch { /* kein Ton möglich */ }
 }
 
+// Für die aufgenommene Stimme: derselbe, schon geweckte Tonausgang.
+export const tonAusgang = () => ac;
+
 const TOENE = {
   richtig: { noten: [[660, 0, 0.12], [880, 0.11, 0.22]], art: 'triangle', laut: 0.22 },
   teil: { noten: [[740, 0, 0.1]], art: 'triangle', laut: 0.16 },

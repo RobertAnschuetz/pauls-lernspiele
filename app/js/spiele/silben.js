@@ -29,7 +29,7 @@ function laenger(zufall) {
   const [mehr, weniger] = a > b ? [links, rechts] : [rechts, links];
   return {
     art: 'laenger', links: mitTeilen(links), rechts: mitTeilen(rechts), richtig: a > b ? 'links' : 'rechts',
-    ansage: `${links.wort} oder ${rechts.wort}. Welches Wort hat mehr Silben? Klatsche beide.`,
+    ansage: `${links.wort} |oder ${rechts.wort}? Welches Wort hat mehr Silben? Klatsche beide.`,
     erklaerung: `${geklatscht(mehr)} hat ${ZAHLWORT[mehr.silben]}. ${geklatscht(weniger)} hat nur ${ZAHLWORT[weniger.silben]}.`,
   };
 }
@@ -44,7 +44,7 @@ function alle(zufall) {
   return {
     art: 'alle', zahl, auswahl: auswahl.map(mitTeilen), treffer,
     ansage: `Tippe alle Bilder an, die ${ZAHLWORT[zahl]} haben: ${aufzaehlung(auswahl.map(w => w.wort), 'und')}.`,
-    erklaerung: `${aufzaehlung(treffer.map(i => geklatscht(auswahl[i])), 'und')} haben ${ZAHLWORT[zahl]}.`,
+    erklaerung: `${aufzaehlung(treffer.map(i => geklatscht(auswahl[i])), 'und')}. Jedes hat ${ZAHLWORT[zahl]}.`,
     warum: auswahl.map(w => `${geklatscht(w)} hat ${ZAHLWORT[w.silben]}.`),
   };
 }

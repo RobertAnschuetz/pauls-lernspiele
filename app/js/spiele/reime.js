@@ -25,8 +25,8 @@ function reim(stufe, zufall) {
   return {
     art: 'reim', ziel: nur(ziel), auswahl: auswahl.map(nur), richtig,
     ansage: `${ziel.wort}. Was reimt sich auf ${ziel.wort}? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
-    erklaerung: `${ziel.wort}, ${partner.wort}. Das reimt sich.`,
-    warum: auswahl.map(w => `${w.wort} reimt sich nicht auf ${ziel.wort}.`),
+    erklaerung: `${ziel.wort}, |${partner.wort}. Das reimt sich.`,
+    warum: auswahl.map(w => `${w.wort}, |${ziel.wort}. Das reimt sich nicht.`),
   };
 }
 
@@ -40,7 +40,7 @@ function fremd(zufall) {
   return {
     art: 'fremd', ziel: null, auswahl: auswahl.map(nur), richtig,
     ansage: `Drei Wörter reimen sich. Welches passt nicht dazu? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
-    erklaerung: `${aufzaehlung(reimer.map(w => w.wort), 'und')} reimen sich. ${anders.wort} passt nicht dazu.`,
+    erklaerung: `${aufzaehlung(reimer.map(w => w.wort), 'und')}. Die reimen sich. ${anders.wort} passt nicht dazu.`,
     warum: auswahl.map(w => `${w.wort} reimt sich mit den anderen.`),
   };
 }

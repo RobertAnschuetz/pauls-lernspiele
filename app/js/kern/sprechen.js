@@ -27,6 +27,7 @@ export const esSind = (n) => (n === 0 ? 'Es ist keins' : n === 1 ? 'Es ist eins'
 // „Links sind drei" / „Links ist eins".
 export const sind = (n) => (n === 1 ? 'ist eins' : `sind ${zahl(n)}`);
 
-// "Maus, Mond oder Ball"
+// "Maus, Mond oder Ball". Die Striche sind Nähte: Dort wird die Ansage aus einzelnen Aufnahmen
+// zusammengesetzt (siehe saetze.js). Vor dem Vorlesen durch das Gerät fallen sie weg.
 export const aufzaehlung = (woerter, bindewort = 'oder') =>
-  (woerter.length < 2 ? woerter.join('') : `${woerter.slice(0, -1).join(', ')} ${bindewort} ${woerter.at(-1)}`);
+  (woerter.length < 2 ? woerter.join('') : `${woerter.slice(0, -1).join(', |')} |${bindewort} ${woerter.at(-1)}`);
