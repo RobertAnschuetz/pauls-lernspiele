@@ -3,7 +3,11 @@ import { el } from '../kern/dom.js';
 
 export const N = 1, O = 2, S = 4, W = 8;
 const RICHTUNGEN = [[0, -1, N, S], [1, 0, O, W], [0, 1, S, N], [-1, 0, W, O]];
-const SEITE = [6, 7, 8, 9, 10], HINDERNISSE = [0, 2, 3, 4, 5];
+// [lange Seite, kurze Seite]. Ab Stufe 6 ist das Feld ein Rechteck: So bleiben die Gänge breit genug
+// für den Finger. Die lange Seite liegt quer, wenn das Gerät quer gehalten wird, sonst hochkant.
+const SEITEN = [[6, 6], [7, 7], [8, 8], [9, 9], [10, 10], [12, 10], [13, 10], [14, 10], [15, 11], [16, 11]];
+const HINDERNISSE = [0, 2, 3, 4, 5, 6, 7, 7, 8, 9];
+const VERSETZT_AB = 8; // ab hier liegen Start und Ziel nicht mehr in den Ecken
 const ENTWUERFE = 12; // so viele Labyrinthe werden gegraben; das verzwickteste wird genommen
 const PAARE = [['🐭', '🧀'], ['🐶', '🦴'], ['🐰', '🥕'], ['🐝', '🌸'], ['🐵', '🍌'], ['🚗', '🏠']];
 const STEIN = '🪨';
@@ -34,8 +38,8 @@ export function findeWeg(aufgabe, von) {
   return [];
 }
 
-function grabe(n, zufall) {
-  const waende = Array(n * n).fill(N | O | S | W);
+function grabe(b, h, zufall) {
+  const waende = Array(b * h).fill(N | O | S | W);
   const besucht = new Set([0]);
   const stapel = [[0, 0]];
   while (stapel.length) {
@@ -45,12 +49,12 @@ function grabe(n, zufall) {
     const [x, y] = stapel[stelle];
     const frei = RICHTUNGEN
       .map(([dx, dy, wand, gegen]) => ({ x: x + dx, y: y + dy, wand, gegen }))
-      .filter(r => r.x >= 0 && r.y >= 0 && r.x < n && r.y < n && !besucht.has(r.y * n + r.x));
+      .filter(r => r.x >= 0 && r.y >= 0 && r.x < b && r.y < h && !besucht.has(r.y * b + r.x));
     if (!frei.length) { stapel.splice(stelle, 1); continue; }
     const r = zufall.wahl(frei);
-    waende[y * n + x] &= ~r.wand;
-    waende[r.y * n + r.x] &= ~r.gegen;
-    besucht.add(r.y * n + r.x);
+    waende[y * b + x] &= ~r.wand;
+    waende[r.y * b + r.x] &= ~r.gegen;
+    besucht.add(r.y * b + r.x);
     stapel.push([r.x, r.y]);
   }
   return waende;
@@ -64,10 +68,14 @@ export function schwierigkeit(aufgabe) {
   return weg.length + 3 * abzweigungen;
 }
 
-function verzwicktes(n, zufall) {
+function verzwicktes(b, h, zufall, versetzt) {
   let bestes = null, wert = -1;
-  for (let i = 0; i < ENTWUERFE; i++) {
-    const entwurf = { breite: n, hoehe: n, waende: grabe(n, zufall), start: [0, 0], ziel: [n - 1, n - 1], hindernisse: [] };
+  for (let i = 0; i < (versetzt ? 2 * ENTWUERFE : ENTWUERFE); i++) {
+    // Versetzt: Start irgendwo in einer der vier Ecken-Gegenden, Ziel in der Gegend schräg gegenüber.
+    const nah = (seite) => zufall.ganz(0, Math.min(2, seite - 1)), fern = (seite) => seite - 1 - nah(seite);
+    const start = versetzt ? [nah(b), nah(h)] : [0, 0];
+    const ziel = versetzt ? [fern(b), fern(h)] : [b - 1, h - 1];
+    const entwurf = { breite: b, hoehe: h, waende: grabe(b, h, zufall), start, ziel, hindernisse: [] };
     const w = schwierigkeit(entwurf);
     if (w > wert) { bestes = entwurf; wert = w; }
   }
@@ -75,13 +83,15 @@ function verzwicktes(n, zufall) {
 }
 
 function neueAufgabe(stufe, zufall) {
-  const n = SEITE[stufe - 1], anzahl = HINDERNISSE[stufe - 1];
+  const [lang, kurz] = SEITEN[stufe - 1], anzahl = HINDERNISSE[stufe - 1];
+  const hochkant = (globalThis.innerHeight ?? 0) > (globalThis.innerWidth ?? 1);
+  const [b, h] = hochkant ? [kurz, lang] : [lang, kurz];
   const [figur, zielBild] = zufall.wahl(PAARE);
   for (;;) {
-    const aufgabe = verzwicktes(n, zufall);
+    const aufgabe = verzwicktes(b, h, zufall, stufe >= VERSETZT_AB);
     const aufWeg = new Set(findeWeg(aufgabe, aufgabe.start).map(p => p.join(',')));
     const frei = [];
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!aufWeg.has(`${x},${y}`)) frei.push([x, y]);
+    for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) if (!aufWeg.has(`${x},${y}`)) frei.push([x, y]);
     if (frei.length < anzahl) continue;
     aufgabe.hindernisse = zufall.stichprobe(frei, anzahl);
     return {

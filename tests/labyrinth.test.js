@@ -1,17 +1,69 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import labyrinth, { findeWeg, schwierigkeit, N, O, S, W } from '../app/js/spiele/labyrinth.js';
-import { fuerAlle } from './hilfe.js';
+import { fuerAlle, EINSTELLUNGEN } from './hilfe.js';
+import { erzeugeZufall } from '../app/js/kern/zufall.js';
 
-const SEITE = [6, 7, 8, 9, 10], HINDERNISSE = [0, 2, 3, 4, 5];
+// [lange Seite, kurze Seite]: bis Stufe 5 quadratisch, ab Stufe 6 ein Rechteck. Ohne Fenster liegt die lange Seite quer.
+const SEITEN = [[6, 6], [7, 7], [8, 8], [9, 9], [10, 10], [12, 10], [13, 10], [14, 10], [15, 11], [16, 11]];
+const HINDERNISSE = [0, 2, 3, 4, 5, 6, 7, 7, 8, 9];
+const VERSETZT_AB = 8; // ab hier liegen Start und Ziel nicht mehr genau in den Ecken
 
 test('Größe und Zahl der Hindernisse je Stufe', () => {
   fuerAlle(labyrinth, (a, stufe) => {
-    assert.equal(a.breite, SEITE[stufe - 1]);
-    assert.equal(a.hoehe, SEITE[stufe - 1]);
+    assert.equal(a.breite, SEITEN[stufe - 1][0]);
+    assert.equal(a.hoehe, SEITEN[stufe - 1][1]);
+    assert.equal(a.breite === a.hoehe, stufe <= 5);
     assert.equal(a.waende.length, a.breite * a.hoehe);
     assert.equal(a.hindernisse.length, HINDERNISSE[stufe - 1]);
+    assert.equal(/Steine/.test(a.ansage), a.hindernisse.length > 0);
+    assert.doesNotMatch(a.ansage, /undefined|null|NaN/);
+    assert.ok(a.figur && a.zielBild);
   }, 80);
+});
+
+test('hochkant gehalten liegt die lange Seite senkrecht', () => {
+  const vorher = [globalThis.innerWidth, globalThis.innerHeight];
+  globalThis.innerWidth = 600; globalThis.innerHeight = 900;
+  try {
+    for (const stufe of [5, 6, 10]) {
+      const a = labyrinth.neueAufgabe(stufe, erzeugeZufall(stufe), EINSTELLUNGEN);
+      assert.equal(a.breite, SEITEN[stufe - 1][1]);
+      assert.equal(a.hoehe, SEITEN[stufe - 1][0]);
+      assert.equal(a.waende.length, a.breite * a.hoehe);
+      const weg = findeWeg(a, a.start);
+      assert.deepEqual(weg[0], a.start);
+      assert.deepEqual(weg.at(-1), a.ziel);
+    }
+  } finally {
+    [globalThis.innerWidth, globalThis.innerHeight] = vorher;
+    if (vorher[0] === undefined) { delete globalThis.innerWidth; delete globalThis.innerHeight; }
+  }
+});
+
+test('bis Stufe 7 liegen Start und Ziel in den Ecken, ab Stufe 8 versetzt in deren Nähe', () => {
+  let alle = 0, startVersetzt = 0, zielVersetzt = 0;
+  const starts = new Set(), ziele = new Set();
+  fuerAlle(labyrinth, (a, stufe) => {
+    const b = a.breite, h = a.hoehe;
+    if (stufe < VERSETZT_AB) {
+      assert.deepEqual(a.start, [0, 0]);
+      assert.deepEqual(a.ziel, [b - 1, h - 1]);
+      return;
+    }
+    // Start höchstens zwei Felder von der linken oberen Ecke, Ziel höchstens zwei von der rechten unteren.
+    assert.ok(a.start[0] >= 0 && a.start[0] <= 2 && a.start[1] >= 0 && a.start[1] <= 2, `Start ${a.start}`);
+    assert.ok(a.ziel[0] >= b - 3 && a.ziel[0] < b && a.ziel[1] >= h - 3 && a.ziel[1] < h, `Ziel ${a.ziel}`);
+    alle++;
+    if (a.start[0] !== 0 || a.start[1] !== 0) startVersetzt++;
+    if (a.ziel[0] !== b - 1 || a.ziel[1] !== h - 1) zielVersetzt++;
+    starts.add(a.start.join(','));
+    ziele.add([b - 1 - a.ziel[0], h - 1 - a.ziel[1]].join(','));
+  }, 80);
+  assert.ok(startVersetzt / alle > 0.75, `Start nur ${startVersetzt}/${alle} versetzt`);
+  assert.ok(zielVersetzt / alle > 0.75, `Ziel nur ${zielVersetzt}/${alle} versetzt`);
+  assert.equal(starts.size, 9);
+  assert.equal(ziele.size, 9);
 });
 
 test('Wände sind von beiden Seiten gleich und der Rand ist zu', () => {
@@ -29,9 +81,12 @@ test('Wände sind von beiden Seiten gleich und der Rand ist zu', () => {
 });
 
 test('es gibt einen Weg vom Start zum Ziel, ohne Hindernis', () => {
-  fuerAlle(labyrinth, (a) => {
+  fuerAlle(labyrinth, (a, stufe) => {
     const weg = findeWeg(a, a.start);
-    assert.ok(weg.length >= a.breite + a.hoehe - 1, `Weg nur ${weg.length} lang`);
+    // Kürzer als der gerade Weg geht es nie. Bis Stufe 7 (Ecke zu Ecke) sind das breite + hoehe − 1 Felder.
+    const gerade = Math.abs(a.ziel[0] - a.start[0]) + Math.abs(a.ziel[1] - a.start[1]) + 1;
+    if (stufe < VERSETZT_AB) assert.equal(gerade, a.breite + a.hoehe - 1);
+    assert.ok(weg.length >= gerade, `Weg nur ${weg.length} lang`);
     assert.deepEqual(weg[0], a.start);
     assert.deepEqual(weg.at(-1), a.ziel);
     const schluessel = (p) => p.join(',');
@@ -46,6 +101,37 @@ test('es gibt einen Weg vom Start zum Ziel, ohne Hindernis', () => {
       assert.ok(!(a.waende[y0 * a.breite + x0] & wand));
     }
   }, 80);
+});
+
+test('die Steine liegen auf dem Feld, nicht auf Start oder Ziel und nicht auf dem Lösungsweg', () => {
+  fuerAlle(labyrinth, (a) => {
+    // Der Weg, den es ohne Steine gäbe: Kein Stein darf ihn versperren.
+    const ohneSteine = new Set(findeWeg({ ...a, hindernisse: [] }, a.start).map(p => p.join(',')));
+    assert.ok(ohneSteine.size > 0);
+    for (const [x, y] of a.hindernisse) {
+      assert.ok(Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < a.breite && y < a.hoehe);
+      assert.notDeepEqual([x, y], a.start);
+      assert.notDeepEqual([x, y], a.ziel);
+      assert.ok(!ohneSteine.has(`${x},${y}`), `Stein ${x},${y} liegt auf dem Weg`);
+    }
+  }, 80);
+});
+
+test('jedes Feld ist erreichbar und es gibt keine Rundwege', () => {
+  fuerAlle(labyrinth, (a) => {
+    // Ein Labyrinth ohne Rundwege hat genau (Felder − 1) offene Durchgänge.
+    let durchgaenge = 0;
+    for (let y = 0; y < a.hoehe; y++) for (let x = 0; x < a.breite; x++) {
+      const w = a.waende[y * a.breite + x];
+      if (x + 1 < a.breite && !(w & O)) durchgaenge++;
+      if (y + 1 < a.hoehe && !(w & S)) durchgaenge++;
+    }
+    assert.equal(durchgaenge, a.breite * a.hoehe - 1);
+    const ohne = { ...a, hindernisse: [] };
+    for (const ecke of [[0, 0], [a.breite - 1, 0], [0, a.hoehe - 1], [a.breite - 1, a.hoehe - 1]]) {
+      assert.deepEqual(findeWeg(ohne, ecke).at(-1), a.ziel);
+    }
+  }, 30);
 });
 
 test('schon die erste Stufe verlangt Umwege und Entscheidungen', () => {

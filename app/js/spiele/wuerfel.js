@@ -4,29 +4,37 @@ import { zahlKnopf } from '../kern/formen.js';
 import { eineRichtige } from '../kern/auswahl.js';
 import { zahlwort, zahl } from '../kern/sprechen.js';
 
-const SICHTBAR_MS = 1600;
 // Welche der neun Stellen eines Würfels tragen einen Punkt?
 const AUGEN = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 
-function auswahlUm(richtig, max, zufall) {
+// [Würfel, sichtbar in ms (0 = bleibt offen), Antworten eng beieinander]
+const STUFEN = [[1, 0], [2, 0], [2, 0], [1, 1600], [2, 1600], [2, 1200], [3, 0], [3, 1600], [3, 1200, true], [3, 900, true]];
+
+function auswahlUm(richtig, min, max, zufall, eng) {
   const nah = [];
-  for (let n = richtig - 2; n <= richtig + 2; n++) if (n !== richtig && n >= 1 && n <= max) nah.push(n);
-  return [richtig, ...zufall.stichprobe(nah, 2)].sort((a, b) => a - b);
+  for (let n = richtig - 2; n <= richtig + 2; n++) if (n !== richtig && n >= min && n <= max) nah.push(n);
+  // Eng: die beiden nächsten Zahlen (meist eins darunter und eins darüber).
+  const andere = eng ? nah.sort((a, b) => Math.abs(a - richtig) - Math.abs(b - richtig)).slice(0, 2) : zufall.stichprobe(nah, 2);
+  return [richtig, ...andere].sort((a, b) => a - b);
 }
 
 function neueAufgabe(stufe, zufall) {
-  const zwei = stufe === 2 || stufe === 3 || stufe === 5;
+  const [anzahl, sichtbar, eng = false] = STUFEN[stufe - 1];
+  const zwei = anzahl > 1;
   let wuerfel;
-  if (!zwei) wuerfel = [zufall.ganz(1, 6)];
-  else if (stufe === 2) { const a = zufall.ganz(1, 5); wuerfel = [a, zufall.ganz(1, 6 - a)]; }
-  else wuerfel = [zufall.ganz(1, 6), zufall.ganz(1, 6)];
+  if (stufe === 2) { const a = zufall.ganz(1, 5); wuerfel = [a, zufall.ganz(1, 6 - a)]; }
+  else wuerfel = Array.from({ length: anzahl }, () => zufall.ganz(1, 6));
   const ergebnis = wuerfel.reduce((s, w) => s + w, 0);
-  const blitz = stufe >= 4;
+  const blitz = sichtbar > 0;
   return {
-    wuerfel, ergebnis, blitz, auswahl: auswahlUm(ergebnis, zwei ? 12 : 6, zufall),
+    wuerfel, ergebnis, blitz, sichtbar, auswahl: auswahlUm(ergebnis, anzahl, 6 * anzahl, zufall, eng),
     ansage: (blitz ? 'Schau schnell hin! ' : '') + (zwei ? 'Wie viele Punkte sind es zusammen?' : 'Wie viele Punkte zeigt der Würfel?'),
-    art: zwei ? 'zwei' : 'einer',
-    erklaerung: zwei ? `${zahlwort(wuerfel[0])} und ${zahl(wuerfel[1])} sind zusammen ${zahl(ergebnis)}.` : ergebnis === 1 ? 'Das ist ein Punkt.' : `Das sind ${zahl(ergebnis)} Punkte.`,
+    art: ['einer', 'zwei', 'drei'][anzahl - 1],
+    // Drei Würfel werden in zwei Schritten zusammengezählt.
+    erklaerung: anzahl === 3
+      ? `${zahlwort(wuerfel[0])} und ${zahl(wuerfel[1])} sind ${zahl(wuerfel[0] + wuerfel[1])}. ${zahlwort(wuerfel[0] + wuerfel[1])} und ${zahl(wuerfel[2])} sind ${zahl(ergebnis)}.`
+      : zwei ? `${zahlwort(wuerfel[0])} und ${zahl(wuerfel[1])} sind zusammen ${zahl(ergebnis)}.`
+      : ergebnis === 1 ? 'Das ist ein Punkt.' : `Das sind ${zahl(ergebnis)} Punkte.`,
   };
 }
 
@@ -37,7 +45,8 @@ function wuerfelBild(augen) {
 }
 
 function zeige(aufgabe, flaeche, runde) {
-  const reihe = el('div', 'wuerfelreihe', aufgabe.wuerfel.map(wuerfelBild));
+  const reihe = el('div', `wuerfelreihe n${aufgabe.wuerfel.length}`, aufgabe.wuerfel.map(wuerfelBild));
+  const SICHTBAR_MS = aufgabe.sichtbar || 1600;
   let uhr = null;
   const zeigeKurz = (ms) => {
     reihe.classList.remove('verdeckt');

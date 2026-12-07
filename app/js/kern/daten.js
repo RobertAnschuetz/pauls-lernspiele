@@ -64,6 +64,62 @@ export const SORTIER_THEMEN = {
   },
 };
 
+// Ab Stufe 8 gibt es drei Körbe. Aufbau wie oben.
+export const SORTIER_THEMEN_DREI = {
+  wolebtes: {
+    koerbe: [
+      { symbol: '🌊', wort: 'Wasser', satz: 'Das lebt im Wasser.', hier: 'Hier kommt alles hin, was im Wasser lebt.' },
+      { symbol: '🌳', wort: 'Land', satz: 'Das lebt an Land.', hier: 'Hier kommt alles hin, was an Land lebt.' },
+      { symbol: '☁️', wort: 'Luft', satz: 'Das fliegt durch die Luft.', hier: 'Hier kommt alles hin, was durch die Luft fliegt.' },
+    ],
+    dinge: [
+      ['🐟', '🐬', '🐳', '🐙', '🦈', '🦀', '🐠', '🦭'],
+      ['🐄', '🐖', '🐘', '🦁', '🐇', '🐴', '🦒', '🐑'],
+      ['🦅', '🦋', '🐝', '🦉', '🕊️', '🦇', '🦜', '🐦'],
+    ],
+    ansage: 'Wo lebt das Tier? Im Wasser, an Land oder in der Luft? Zieh alles an den richtigen Platz.',
+  },
+  wofaehrtes: {
+    koerbe: [
+      { symbol: '🛣️', wort: 'Straße', satz: 'Das fährt auf der Straße.', hier: 'Hier kommt alles hin, was auf der Straße fährt.' },
+      { symbol: '🌊', wort: 'Wasser', satz: 'Das fährt auf dem Wasser.', hier: 'Hier kommt alles hin, was auf dem Wasser fährt.' },
+      { symbol: '☁️', wort: 'Luft', satz: 'Das fliegt durch die Luft.', hier: 'Hier kommt alles hin, was durch die Luft fliegt.' },
+    ],
+    dinge: [
+      ['🚗', '🚌', '🚜', '🚒', '🚲', '🚓', '🚑', '🏍️'],
+      ['⛵', '🚤', '🚢', '🛶', '⛴️', '🛥️'],
+      ['✈️', '🚁', '🚀', '🛩️', '🪂', '🛸'],
+    ],
+    ansage: 'Wo fährt das? Auf der Straße, auf dem Wasser oder in der Luft? Zieh alles an den richtigen Platz.',
+  },
+  essen: {
+    koerbe: [
+      { symbol: '🍎', wort: 'Obst', satz: 'Das ist Obst.', hier: 'Hier kommt alles Obst hin.' },
+      { symbol: '🥕', wort: 'Gemüse', satz: 'Das ist Gemüse.', hier: 'Hier kommt alles Gemüse hin.' },
+      { symbol: '🍭', wort: 'Süßes', satz: 'Das ist etwas Süßes.', hier: 'Hier kommt alles Süße hin.' },
+    ],
+    dinge: [
+      ['🍌', '🍓', '🍇', '🍊', '🍐', '🍒', '🍉'],
+      ['🥦', '🌽', '🥒', '🧅', '🥔', '🍆'],
+      ['🍰', '🍬', '🍫', '🍩', '🍪', '🧁', '🍦'],
+    ],
+    ansage: 'Was ist Obst? Was ist Gemüse? Was ist etwas Süßes? Zieh alles an den richtigen Platz.',
+  },
+  wozu: {
+    koerbe: [
+      { symbol: '👕', wort: 'anziehen', satz: 'Das zieht man an.', hier: 'Hier kommt alles hin, was man anzieht.' },
+      { symbol: '🧸', wort: 'spielen', satz: 'Damit spielt man.', hier: 'Hier kommt alles hin, womit man spielt.' },
+      { symbol: '🔨', wort: 'bauen', satz: 'Damit baut man.', hier: 'Hier kommt alles hin, womit man baut.' },
+    ],
+    dinge: [
+      ['🧦', '🧤', '🧣', '👗', '🧢', '👟', '👖'],
+      ['🪁', '🎈', '⚽', '🪀', '🎲', '🧩'],
+      ['🪛', '🔧', '🪚', '🪓', '⛏️', '🧱'],
+    ],
+    ansage: 'Was zieht man an? Womit spielt man? Womit baut man? Zieh alles an den richtigen Platz.',
+  },
+};
+
 export const PAAR_THEMEN = {
   beruf_werkzeug: {
     paare: [['👨‍🚒', '🚒'], ['👩‍🍳', '🍳'], ['👨‍⚕️', '🩺'], ['👩‍🌾', '🚜'], ['👨‍🎨', '🎨'], ['👮', '🚓'], ['🧑‍🚀', '🚀'], ['👩‍🏫', '📚']],

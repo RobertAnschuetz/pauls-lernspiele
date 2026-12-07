@@ -152,7 +152,7 @@ export function zeigeEltern(buehne, stand, { geaendert, zurueck }) {
       el('h2', 'elterntitel', 'So hilft die App am meisten'),
       el('ul', 'tippliste', HINWEISE.map(([fett, rest]) => el('li', '', [el('strong', '', fett), ` ${rest}`]))),
       el('h2', 'elterntitel', 'Lernen: Buchstaben, Laute, Zahlen, Schreiben'),
-      el('p', 'elternhinweis', 'Stufe 1 ist leicht, Stufe 5 schwer. Die Stufe steigt von selbst: sofort nach einer Runde ganz ohne Hilfe, sonst nach drei guten Runden. Sie sinkt nach zwei Runden, in denen fast alles nur mit Hilfe ging. „Ohne Hilfe" zählt Aufgaben, die ohne Glühbirne und mit höchstens einem Fehlversuch gelöst wurden.'),
+      el('p', 'elternhinweis', 'Stufe 1 ist leicht, Stufe 10 sehr schwer. Die Stufe steigt von selbst: sofort nach einer Runde ganz ohne Hilfe, sonst nach drei guten Runden. Sie sinkt nach zwei Runden, in denen fast alles nur mit Hilfe ging. „Ohne Hilfe" zählt Aufgaben, die ohne Glühbirne und mit höchstens einem Fehlversuch gelöst wurden.'),
       ...bereiche.filter(b => b.kern).flatMap(abschnitt),
       el('h2', 'elterntitel', 'Knobeln'),
       el('p', 'elternhinweis', 'Diese Spiele stammen aus den Rätselheften. Sie machen Spaß und schaden nicht, für die Schulvorbereitung zählen aber vor allem die Bereiche oben.'),

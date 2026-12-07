@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import nachfahren, { spurSchritt, punktBei } from '../app/js/spiele/nachfahren.js';
 import { ZIFFERN, BUCHSTABEN_FORM, LINIEN, FORMEN_SPUR, punkteVon, BREITE, HOEHE } from '../app/js/kern/glyphen.js';
-import { fuerAlle } from './hilfe.js';
+import { zahlwort } from '../app/js/kern/sprechen.js';
+import { fuerAlle, STUFEN } from './hilfe.js';
 
 const abstand = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -63,18 +64,90 @@ test('punktBei: rechnet Bildschirmpunkte in das Feld um, auch wenn das Bild nich
   assert.ok(abstand(breit, [0, 0]) < 0.01, 'breites Bild: Feld sitzt in der Mitte');
 });
 
-test('nachfahren: Art je Stufe, Striche als Punktlisten, strenger Modus nur auf Stufe 5', () => {
-  const arten = [1, 2, 3, 4, 5].map(() => new Set());
+test('nachfahren: Art je Stufe, Striche als Punktlisten, strenger Modus nur auf Stufe 5 bis 7', () => {
+  const arten = STUFEN.map(() => new Set());
   fuerAlle(nachfahren, (a, stufe) => {
     arten[stufe - 1].add(a.art);
-    assert.equal(a.streng, stufe === 5);
+    assert.equal(a.streng, stufe >= 5 && stufe <= 7);
     assert.ok(a.striche.length >= 1);
     for (const s of a.striche) {
       assert.ok(s.length >= 5);
       for (const q of s) assert.equal(q.length, 2);
     }
   }, 60);
-  assert.deepEqual(arten.map(m => [...m].sort().join('+')), ['linie', 'form', 'ziffer', 'buchstabe', 'buchstabe+ziffer']);
+  assert.deepEqual(arten.map(m => [...m].sort().join('+')), ['linie', 'form', 'ziffer', 'buchstabe', 'buchstabe+ziffer',
+    'buchstabe+ziffer', 'zahl', 'buchstabe+ziffer', 'wort', 'wort']);
+});
+
+test('nachfahren: aus dem Kopf schreiben (blasse Vorlage) nur auf Stufe 8 und 10; die Ansage sagt es', () => {
+  fuerAlle(nachfahren, (a, stufe) => {
+    assert.equal(a.blass, stufe === 8 || stufe === 10);
+    assert.equal(a.ansage.includes('Setze den Finger bei jedem Strich erst am Ende ab.'), a.streng);
+    assert.equal(a.ansage.includes('Die Linie verschwindet gleich.'), a.blass);
+    assert.ok(!(a.streng && a.blass));
+    assert.ok(a.radius >= 9 && a.radius <= 14, `Radius ${a.radius}`);
+  }, 60);
+});
+
+test('nachfahren: breite = Zeichenzahl mal BREITE, alle Punkte liegen im Feld', () => {
+  fuerAlle(nachfahren, (a) => {
+    const zeichen = a.art === 'zahl' || a.art === 'wort' ? a.name.length : 1;
+    assert.equal(a.breite, zeichen * BREITE);
+    for (const s of a.striche) {
+      for (const [x, y] of s) assert.ok(x >= 0 && x <= a.breite && y >= 0 && y <= HOEHE, `${a.name}: Punkt ${x},${y} außerhalb`);
+      for (let i = 1; i < s.length; i++) assert.ok(abstand(s[i], s[i - 1]) <= 6.5, `${a.name}: Sprung bei ${i}`);
+    }
+  }, 100);
+});
+
+// Die Striche einer Zahl oder eines Wortes: Zeichen für Zeichen, jedes ein Feld weiter rechts.
+const nebeneinander = (formen) => formen.flatMap((pfade, nr) => pfade.map(pfad =>
+  punkteVon(pfad, 6).map(([x, y]) => [Math.round((x + nr * BREITE) * 10) / 10, Math.round(y * 10) / 10])));
+
+test('nachfahren zahl (Stufe 7): Zahlen von 10 bis 20, Ziffer für Ziffer nebeneinander', () => {
+  const namen = new Set();
+  fuerAlle(nachfahren, (a, stufe) => {
+    if (stufe === 7) assert.equal(a.art, 'zahl');
+    if (a.art !== 'zahl') return;
+    assert.match(a.name, /^(1[0-9]|20)$/);
+    namen.add(a.name);
+    assert.equal(a.breite, 2 * BREITE);
+    const ziffern = [...a.name].map(z => ZIFFERN[z]);
+    assert.deepEqual(a.striche, nebeneinander(ziffern));
+    // Erst die linke Ziffer, dann die rechte: Kein Strich reicht ins andere Feld.
+    const links = ziffern[0].length;
+    a.striche.forEach((s, i) => {
+      for (const [x] of s) assert.ok(i < links ? x <= BREITE : x >= BREITE, `${a.name}: Strich ${i} bei x=${x}`);
+    });
+    assert.ok(a.ansage.startsWith(`Das ist die ${zahlwort(Number(a.name))}. Schreibe sie mit dem Finger nach.`), a.ansage);
+  }, 150);
+  assert.equal(namen.size, 11, [...namen].sort().join());
+});
+
+test('nachfahren wort (Stufe 9 und 10): kurze Wörter in Großbuchstaben, Buchstabe für Buchstabe nebeneinander', () => {
+  const namen = new Set();
+  fuerAlle(nachfahren, (a, stufe) => {
+    if (stufe >= 9) assert.equal(a.art, 'wort');
+    if (a.art !== 'wort') return;
+    assert.match(a.name, /^[A-Z][a-z]{2,3}$/);
+    namen.add(a.name);
+    const buchstaben = [...a.name.toUpperCase()].map(b => BUCHSTABEN_FORM[b]);
+    assert.ok(buchstaben.every(Boolean), a.name);
+    assert.equal(a.breite, a.name.length * BREITE);
+    assert.deepEqual(a.striche, nebeneinander(buchstaben));
+    // Die Striche kommen in Leserichtung: Das Feld eines Strichs liegt nie links vom vorigen.
+    const feld = a.striche.map(s => Math.min(a.name.length - 1, Math.floor(s.reduce((m, q) => m + q[0], 0) / s.length / BREITE)));
+    for (let i = 1; i < feld.length; i++) assert.ok(feld[i] >= feld[i - 1], `${a.name}: Strich ${i}`);
+    assert.equal(new Set(feld).size, a.name.length, 'jeder Buchstabe hat mindestens einen Strich');
+    assert.ok(a.ansage.startsWith(`Das ist das Wort ${a.name}. Schreibe es mit dem Finger nach.`), a.ansage);
+  }, 150);
+  assert.deepEqual([...namen].sort(), ['Mama', 'Oma', 'Opa', 'Papa', 'Paul']);
+});
+
+test('punktBei: bei breiten Vorlagen (Zahl, Wort) wird mit der Breite der Aufgabe gerechnet', () => {
+  const breite = 4 * BREITE, b = breite + 20, h = HOEHE + 20;
+  assert.deepEqual(punktBei({ left: 0, top: 0, width: b, height: h }, 10, 10, breite), [0, 0]);
+  assert.deepEqual(punktBei({ left: 0, top: 0, width: b, height: h }, b - 10, h - 10, breite), [breite, HOEHE]);
 });
 
 test('nachfahren: alle Ziffern und viele Buchstaben kommen dran', () => {

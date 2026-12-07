@@ -2,7 +2,8 @@
 import { el, bild } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
 
-const LUECKEN = [4, 6, 8, 10, 14];
+const LUECKEN = [4, 6, 8, 10, 14, 16, 18, 20, 22, 24];
+const VERSUCHE = 30; // so oft wird neu gewürfelt; klappt die volle Lückenzahl nie, gilt der beste Versuch
 const BILDER = ['🐶', '🐱', '🐸', '🦁', '🐷', '🐵', '🐰', '🐼'];
 const blockBreite = (n) => (n === 6 ? 3 : 2);
 
@@ -74,8 +75,9 @@ function volleLoesung(n, zufall) {
 }
 
 function neueAufgabe(stufe, zufall) {
-  const n = stufe === 5 ? 6 : 4, ziel = LUECKEN[stufe - 1];
-  for (;;) {
+  const n = stufe >= 5 ? 6 : 4, ziel = LUECKEN[stufe - 1];
+  let beste = null;
+  for (let versuch = 0; ; versuch++) {
     const loesung = volleLoesung(n, zufall);
     const vorgabe = [...loesung];
     let luecken = 0;
@@ -84,9 +86,10 @@ function neueAufgabe(stufe, zufall) {
       vorgabe[i] = null;
       if (zaehleLoesungen(vorgabe, n) === 1) luecken++; else vorgabe[i] = loesung[i];
     }
-    if (luecken === ziel) {
+    if (!beste || luecken > beste.luecken) beste = { loesung, vorgabe, luecken };
+    if (luecken === ziel || versuch + 1 >= VERSUCHE) {
       return {
-        groesse: n, symbole: zufall.stichprobe(BILDER, n), loesung, vorgabe,
+        groesse: n, symbole: zufall.stichprobe(BILDER, n), loesung: beste.loesung, vorgabe: beste.vorgabe,
         ansage: 'In jeder Reihe und in jedem Kästchen darf jedes Tier nur einmal vorkommen. Fülle die leeren Felder.',
       };
     }

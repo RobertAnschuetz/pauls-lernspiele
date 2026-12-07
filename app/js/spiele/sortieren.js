@@ -1,21 +1,29 @@
 // Spiel 8: Sortieren. Dinge in den richtigen von zwei Körben ziehen.
-import { SORTIER_THEMEN } from '../kern/daten.js';
+import { SORTIER_THEMEN, SORTIER_THEMEN_DREI } from '../kern/daten.js';
 import { el, bild } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
 import { macheZiehbar, tippZiele } from '../kern/ziehen.js';
 import { sprich } from '../kern/sprache.js';
 
-const ANZAHL = [4, 5, 6, 7, 8];
+const ANZAHL = [4, 5, 6, 7, 8, 9, 10, 6, 8, 10];
+const DREI_AB = 8; // ab hier gibt es drei Körbe
+
+// Teilt n Dinge auf die Körbe auf: in jedem liegt mindestens eins, in keinem mehr als sein Vorrat.
+function verteile(n, vorrat, zufall) {
+  for (;;) {
+    const je = vorrat.map(() => 1);
+    for (let rest = n - vorrat.length; rest > 0; rest--) je[zufall.ganz(0, je.length - 1)]++;
+    if (je.every((k, i) => k <= vorrat[i])) return je;
+  }
+}
 
 function neueAufgabe(stufe, zufall) {
-  const thema = zufall.wahl(Object.keys(SORTIER_THEMEN));
-  const t = SORTIER_THEMEN[thema];
+  const themen = stufe >= DREI_AB ? SORTIER_THEMEN_DREI : SORTIER_THEMEN;
+  const thema = zufall.wahl(Object.keys(themen));
+  const t = themen[thema];
   const n = ANZAHL[stufe - 1];
-  const links = zufall.ganz(1, n - 1);
-  const dinge = zufall.mische([
-    ...zufall.stichprobe(t.dinge[0], links).map(emoji => ({ emoji, korb: 0 })),
-    ...zufall.stichprobe(t.dinge[1], n - links).map(emoji => ({ emoji, korb: 1 })),
-  ]);
+  const je = verteile(n, t.dinge.map(d => d.length), zufall);
+  const dinge = zufall.mische(je.flatMap((k, korb) => zufall.stichprobe(t.dinge[korb], k).map(emoji => ({ emoji, korb }))));
   // warum[i]: wohin Ding i gehört – gesprochen bei einem Fehlgriff und bei der Hilfe.
   return { thema, koerbe: t.koerbe, dinge, ansage: t.ansage, warum: dinge.map(d => t.koerbe[d.korb].satz) };
 }
@@ -61,8 +69,8 @@ function zeige(aufgabe, flaeche, runde) {
 
   tippZiele(gruppe, korbElemente);
   flaeche.append(el('div', 'sortierfeld', [
-    el('div', 'dinge', dinge),
-    el('div', 'koerbe', korbElemente),
+    el('div', aufgabe.dinge.length > 8 ? 'dinge viele' : 'dinge', dinge),
+    el('div', `koerbe k${korbElemente.length}`, korbElemente),
   ]));
   runde.hand(dinge[0], 'ziehen', korbElemente[aufgabe.dinge[0].korb]);
 

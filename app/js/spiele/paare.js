@@ -3,21 +3,24 @@ import { PAAR_THEMEN } from '../kern/daten.js';
 import { el, bild } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
 
-const ANZAHL = [3, 4, 5, 6, 6];
+const ANZAHL = [3, 4, 5, 6, 6, 7, 8, 6, 6, 7];
+const OHNE_PARTNER = [0, 0, 0, 0, 0, 0, 0, 1, 2, 2]; // so viele Bilder rechts gehören zu niemandem
 const ALLE_PAARE = Object.values(PAAR_THEMEN).flatMap(t => t.paare);
 
 function neueAufgabe(stufe, zufall) {
   const n = ANZAHL[stufe - 1];
-  const thema = stufe === 5 ? 'gemischt' : zufall.wahl(Object.keys(PAAR_THEMEN));
-  const paare = zufall.stichprobe(thema === 'gemischt' ? ALLE_PAARE : PAAR_THEMEN[thema].paare, n);
-  const reihe = [...Array(n).keys()];
-  let ordnung = zufall.mische(reihe); // ordnung[k] = welches Paar rechts an Stelle k steht
+  const thema = stufe >= 5 ? 'gemischt' : zufall.wahl(Object.keys(PAAR_THEMEN));
+  const gezogen = zufall.stichprobe(thema === 'gemischt' ? ALLE_PAARE : PAAR_THEMEN[thema].paare, n + OHNE_PARTNER[stufe - 1]);
+  const paare = gezogen.slice(0, n);
+  // Rechts stehen alle Partner und dazu die Bilder ohne Partner (Nummern ab n).
+  const reihe = [...Array(gezogen.length).keys()];
+  let ordnung = zufall.mische(reihe); // ordnung[k] = welches Bild rechts an Stelle k steht
   while (ordnung.every((p, i) => p === i)) ordnung = zufall.mische(reihe);
   return {
     thema,
     links: paare.map(p => p[0]),
-    rechts: ordnung.map(i => paare[i][1]),
-    partner: reihe.map(i => ordnung.indexOf(i)),
+    rechts: ordnung.map(i => gezogen[i][1]),
+    partner: paare.map((_, i) => ordnung.indexOf(i)),
     ansage: thema === 'gemischt' ? 'Was gehört zusammen? Verbinde.' : PAAR_THEMEN[thema].ansage,
   };
 }
@@ -97,7 +100,7 @@ function zeige(aufgabe, flaeche, runde) {
   });
   rechts.forEach((k, r) => k.addEventListener('click', () => pruefe(r)));
 
-  feld.style.setProperty('--n', links.length);
+  feld.style.setProperty('--n', rechts.length);
   feld.append(el('div', 'paarspalte', links), el('div', 'paarspalte', rechts), linien);
   flaeche.append(feld);
 

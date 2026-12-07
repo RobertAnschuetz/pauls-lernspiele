@@ -1,9 +1,9 @@
 // Spiel 18: Memory. Zwei gleiche Bilder finden.
-import { STICKER } from '../kern/daten.js';
+import { STICKER, GRUPPEN } from '../kern/daten.js';
 import { el } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
 
-const PAARE = [2, 3, 4, 5, 6];
+const PAARE = [2, 3, 4, 5, 6, 7, 8, 9, 10, 10];
 const ZURUECK_MS = 1000;
 
 // Ein echter Merkfehler: Der Partner der ersten Karte lag schon einmal offen,
@@ -15,7 +15,10 @@ export function istMerkfehler(karten, gesehen, erste, zweite) {
 }
 
 function neueAufgabe(stufe, zufall) {
-  const bilder = zufall.stichprobe(STICKER, PAARE[stufe - 1]);
+  // Stufe 10: Bilder aus zwei verwandten Gruppen (etwa Obst und Gemüse) sehen sich ähnlich.
+  const name = zufall.wahl(Object.keys(GRUPPEN));
+  const vorrat = stufe >= 10 ? [...GRUPPEN[name].emoji, ...GRUPPEN[zufall.wahl(GRUPPEN[name].nah)].emoji] : STICKER;
+  const bilder = zufall.stichprobe(vorrat, PAARE[stufe - 1]);
   return { karten: zufall.mische([...bilder, ...bilder]), ansage: 'Finde immer zwei gleiche Bilder. Merke dir gut, wo sie liegen.' };
 }
 

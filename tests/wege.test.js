@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import wege from '../app/js/spiele/wege.js';
 import { fuerAlle } from './hilfe.js';
 
-const LINIEN = [3, 4, 5, 6, 6];
+const LINIEN = [3, 4, 5, 6, 6, 7, 7, 8, 8, 8];
+const PUNKTE = [5, 5, 5, 5, 6, 6, 7, 6, 7, 7]; // Stützpunkte je Linie: mehr Punkte = mehr Schlingen
 const nah = (a, b) => Math.abs(a - b) < 1e-9;
 
 test('Zahl der Linien je Stufe, oben und unten ohne Doppelte', () => {
@@ -15,6 +16,9 @@ test('Zahl der Linien je Stufe, oben und unten ohne Doppelte', () => {
     assert.equal(new Set(a.oben).size, n);
     assert.equal(new Set(a.unten).size, n);
     assert.ok(a.frage >= 0 && a.frage < n);
+    assert.equal(a.bunt, stufe <= 2);
+    assert.doesNotMatch(a.ansage, /undefined|null|NaN/);
+    for (const e of [...a.oben, ...a.unten]) assert.ok(typeof e === 'string' && e.length > 0);
   });
 });
 
@@ -27,10 +31,11 @@ test('ziel ist eine echte Vertauschung', () => {
 });
 
 test('jede Linie läuft von ihrem Tier oben zu ihrem Ziel unten und nur abwärts', () => {
-  fuerAlle(wege, (a) => {
+  fuerAlle(wege, (a, stufe) => {
     const n = a.linien.length, x = (i) => (i + 0.5) / n;
     a.linien.forEach((linie, i) => {
       assert.ok(linie.length >= 4 && linie.length <= 7);
+      assert.equal(linie.length, PUNKTE[stufe - 1]);
       assert.ok(nah(linie[0][0], x(i)) && nah(linie[0][1], 0));
       assert.ok(nah(linie.at(-1)[0], x(a.ziel[i])) && nah(linie.at(-1)[1], 1));
       for (let k = 1; k < linie.length; k++) assert.ok(linie[k][1] > linie[k - 1][1]);
@@ -41,6 +46,27 @@ test('jede Linie läuft von ihrem Tier oben zu ihrem Ziel unten und nur abwärts
 
 test('die gefragte Linie führt nicht einfach gerade nach unten', () => {
   fuerAlle(wege, (a) => assert.notEqual(a.ziel[a.frage], a.frage));
+});
+
+test('nur auf Stufe 10 ist rückwärts gefragt: unten wackelt das Ziel, gesucht ist das Tier', () => {
+  fuerAlle(wege, (a, stufe) => {
+    assert.equal(a.rueckwaerts, stufe === 10);
+    assert.match(a.ansage, a.rueckwaerts ? /Welches Tier kommt dort an/ : /Wohin führt sein Weg/);
+    if (!a.rueckwaerts) return;
+    // Am wackelnden Ziel kommt genau eine Linie an, und zwar die des gesuchten Tiers.
+    const n = a.linien.length, x = (i) => (i + 0.5) / n;
+    const gefragt = a.ziel[a.frage];
+    const kommtAn = a.linien.map((linie, i) => (nah(linie.at(-1)[0], x(gefragt)) ? i : -1)).filter(i => i !== -1);
+    assert.deepEqual(kommtAn, [a.frage]);
+  });
+});
+
+test('vorwärts führt die Linie des wackelnden Tiers zu genau einem Ziel', () => {
+  fuerAlle(wege, (a) => {
+    const n = a.linien.length, x = (i) => (i + 0.5) / n;
+    const ende = a.linien[a.frage].at(-1)[0];
+    assert.deepEqual([...Array(n).keys()].filter(i => nah(x(i), ende)), [a.ziel[a.frage]]);
+  });
 });
 
 // Schlussprüfung: Zwei Linien dürfen nicht über ein ganzes Stück fast aufeinander liegen.

@@ -7,7 +7,7 @@ import { aufzaehlung } from '../app/js/kern/sprechen.js';
 import { sammle } from '../tools/saetze.mjs';
 import { SPIELE } from '../app/js/spiele/index.js';
 import { erzeugeZufall } from '../app/js/kern/zufall.js';
-import { leererStand } from '../app/js/kern/fortschritt.js';
+import { leererStand, HOECHSTE_STUFE } from '../app/js/kern/fortschritt.js';
 
 // ---------- Zerlegen ----------
 
@@ -47,7 +47,18 @@ test('keine zwei Sätze teilen sich einen Schlüssel', () => {
 });
 
 test('die Zahl der Aufnahmen bleibt überschaubar', () => {
-  assert.ok(SAMMLUNG.length < 4000, `${SAMMLUNG.length} Sätze`);
+  // Gemessen mit zehn Stufen: 5179 Stücke (120337 Zeichen). Die Grenze lässt etwa 15 % Luft.
+  assert.ok(SAMMLUNG.length < 6000, `${SAMMLUNG.length} Sätze`);
+});
+
+test('kein Stück enthält einen kaputten Platzhalter (undefined, NaN, null)', () => {
+  for (const stueck of SAMMLUNG) assert.doesNotMatch(stueck, /undefined|NaN|null|\[object/, stueck);
+});
+
+test('für jede Stufe gibt es die Ansage „Stufe …"', () => {
+  const stufen = FESTE_SAETZE.filter(s => /^Stufe \p{L}+\.$/u.test(s));
+  assert.equal(stufen.length, HOECHSTE_STUFE);
+  assert.equal(new Set(stufen).size, HOECHSTE_STUFE);
 });
 
 test('feste Sätze sind dabei', () => {
@@ -59,7 +70,7 @@ test('auch neue, nie gesammelte Aufgaben bestehen fast nur aus gesammelten Stüc
   const stand = leererStand();
   let alle = 0, fremd = 0;
   for (const spiel of SPIELE) {
-    for (let stufe = 1; stufe <= 5; stufe++) {
+    for (let stufe = 1; stufe <= HOECHSTE_STUFE; stufe++) {
       for (let saat = 1; saat <= 150; saat++) {
         const a = spiel.neueAufgabe(stufe, erzeugeZufall(1e6 + saat * 31 + stufe), stand.einstellungen, stand.lernstand);
         for (const text of [a.ansage, a.erklaerung, ...(a.warum ?? [])]) {

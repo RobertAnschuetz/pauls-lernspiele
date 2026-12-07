@@ -2,7 +2,9 @@
 import { el, bild } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
 
-const LINIEN = [3, 4, 5, 6, 6];
+const LINIEN = [3, 4, 5, 6, 6, 7, 7, 8, 8, 8];
+const PUNKTE = [5, 5, 5, 5, 6, 6, 7, 6, 7, 7]; // mehr Stützpunkte = mehr Schlingen
+const RUECKWAERTS_AB = 10; // ab hier wackelt das Ziel, und das Tier ist gesucht
 const TIERE = ['🐶', '🐱', '🐭', '🐰', '🐸', '🐻', '🦊', '🐷', '🐔', '🐢'];
 const ZIELE = ['🏠', '🌳', '⛺', '🏰', '🛖', '🏝️', '⛰️', '🚪'];
 const ABSTAND = 0.06;
@@ -15,7 +17,7 @@ function neueAufgabe(stufe, zufall) {
   let ziel = zufall.mische(reihe);
   while (ziel[frage] === frage) ziel = zufall.mische(reihe);
 
-  const punkte = stufe === 5 ? 6 : 5; // mehr Stützpunkte = mehr Schlingen
+  const punkte = PUNKTE[stufe - 1];
   const x = (i) => (i + 0.5) / n;
   const ziehe = () => reihe.map((i) => {
     const linie = [[x(i), 0]];
@@ -33,12 +35,15 @@ function neueAufgabe(stufe, zufall) {
   const verklebt = (l) => l.some((p, i) => l.some((q, j) => j > i &&
     p.some((_, k) => k + 1 < p.length && Math.abs(p[k][0] - q[k][0]) < ABSTAND && Math.abs(p[k + 1][0] - q[k + 1][0]) < ABSTAND)));
   let linien = ziehe();
-  while (verklebt(linien)) linien = ziehe();
+  for (let versuch = 0; verklebt(linien) && versuch < 300; versuch++) linien = ziehe();
+  const rueckwaerts = stufe >= RUECKWAERTS_AB;
 
   return {
     oben: zufall.stichprobe(TIERE, n), unten: zufall.stichprobe(ZIELE, n), ziel, linien, frage,
-    bunt: stufe <= 2,
-    ansage: 'Ein Tier wackelt. Wohin führt sein Weg? Folge der Linie mit den Augen und tippe das Ziel an.',
+    bunt: stufe <= 2, rueckwaerts,
+    ansage: rueckwaerts
+      ? 'Unten wackelt ein Bild. Welches Tier kommt dort an? Folge der Linie mit den Augen und tippe das Tier an.'
+      : 'Ein Tier wackelt. Wohin führt sein Weg? Folge der Linie mit den Augen und tippe das Ziel an.',
   };
 }
 
@@ -55,11 +60,15 @@ function kurve(punkte, breite, hoehe) {
 
 function zeige(aufgabe, flaeche, runde) {
   const n = aufgabe.oben.length, B = 1000, H = 560;
-  const tiere = aufgabe.oben.map((e, i) => {
+  // Vorwärts wackelt oben das Tier und unten wird getippt. Rückwärts ist es umgekehrt.
+  const rueck = aufgabe.rueckwaerts === true;
+  const gefragt = rueck ? aufgabe.ziel[aufgabe.frage] : aufgabe.frage;
+  const richtig = rueck ? aufgabe.frage : aufgabe.ziel[aufgabe.frage];
+  const schild = (e, i) => {
     const t = el('div', 'wegtier', bild(e));
-    if (i === aufgabe.frage) t.classList.add('gefragt');
+    if (i === gefragt) t.classList.add('gefragt');
     return t;
-  });
+  };
 
   const NS = 'http://www.w3.org/2000/svg';
   const netz = document.createElementNS(NS, 'svg');
@@ -76,8 +85,7 @@ function zeige(aufgabe, flaeche, runde) {
   // Die gefragte Linie zuletzt zeichnen, damit sie als Hilfe oben liegt.
   netz.append(...pfade.filter((_, i) => i !== aufgabe.frage), pfade[aufgabe.frage]);
 
-  const richtig = aufgabe.ziel[aufgabe.frage];
-  const ziele = aufgabe.unten.map((e, i) => {
+  const taste = (e, i) => {
     const k = el('button', 'karte wegziel', bild(e));
     k.type = 'button';
     k.addEventListener('click', () => {
@@ -87,9 +95,12 @@ function zeige(aufgabe, flaeche, runde) {
       runde.richtig();
     });
     return k;
-  });
+  };
+  const tiere = aufgabe.oben.map(rueck ? taste : schild);
+  const unten = aufgabe.unten.map(rueck ? schild : taste);
+  const ziele = rueck ? tiere : unten;
 
-  const feld = el('div', 'wegfeld', [el('div', 'wegzeile', tiere), netz, el('div', 'wegzeile', ziele)]);
+  const feld = el('div', n >= 7 ? 'wegfeld eng' : 'wegfeld', [el('div', 'wegzeile', tiere), netz, el('div', 'wegzeile', unten)]);
   feld.style.setProperty('--n', n);
   flaeche.append(feld);
   runde.hand(ziele[richtig], 'tippen');

@@ -51,17 +51,66 @@ function bild(zufall, lernstand) {
   };
 }
 
-// Vier Kleinbuchstaben, darunter der gesuchte und mindestens einer, der ihm ähnlich sieht.
-function kleine(b, zufall) {
+// Kleinbuchstaben, darunter der gesuchte und mindestens einer, der ihm ähnlich sieht.
+// anzahl: so viele stehen zur Wahl. fallen: so viele davon sehen dem gesuchten ähnlich.
+function kleine(b, zufall, anzahl = 4, fallen = 1) {
   const klein = b.toLowerCase();
-  const falle = zufall.wahl(VERWECHSLER[klein]);
-  const rest = zufall.stichprobe(ABC.map(x => x.toLowerCase()).filter(x => x !== klein && x !== falle), 2);
-  return mitRichtigem(zufall.mische([falle, ...rest]), klein, zufall);
+  const falle = fallen === 1 ? [zufall.wahl(VERWECHSLER[klein])] : zufall.stichprobe(VERWECHSLER[klein], fallen);
+  const rest = zufall.stichprobe(ABC.map(x => x.toLowerCase()).filter(x => x !== klein && !falle.includes(x)), anzahl - 1 - falle.length);
+  return mitRichtigem(zufall.mische([...falle, ...rest]), klein, zufall);
 }
 
-function klein(zufall, lernstand, nurHoeren) {
+const istKlein = (x) => x === x.toLowerCase();
+const benenne = (x) => (istKlein(x) ? `Das ist ein kleines ${x.toUpperCase()} .` : `Das ist ein großes ${x} .`);
+
+// Der kleine Buchstabe wird gezeigt, aber nicht genannt: Welcher große gehört dazu?
+function gross(zufall, lernstand, anzahl = 4) {
   const b = waehle(lernstand, 'buchstaben', ABC, zufall);
-  const { auswahl, richtig } = kleine(b, zufall);
+  const fallen = zufall.stichprobe(VERWECHSLER[b.toLowerCase()].map(x => x.toUpperCase()), 2);
+  const rest = zufall.stichprobe(ABC.filter(x => x !== b && !fallen.includes(x)), anzahl - 1 - fallen.length);
+  const { auswahl, richtig } = mitRichtigem(zufall.mische([...fallen, ...rest]), b, zufall);
+  return {
+    art: 'gross', buchstabe: b, zeigt: b.toLowerCase(), auswahl, richtig,
+    ansage: 'Das ist ein kleiner Buchstabe. Wo ist der große Buchstabe dazu?',
+    erklaerung: `Das ist das kleine ${b} . Das große ${b} und das kleine ${b} gehören zusammen.`,
+    warum: auswahl.map(x => `Das ist ein ${x} wie ${WIE[x]}.`),
+    lernt: { art: 'buchstaben', ding: b },
+  };
+}
+
+// Der kleine Buchstabe wird gezeigt, aber nicht genannt: Welches Bild fängt damit an?
+function kleinBild(zufall, lernstand, anzahl = 4) {
+  const b = waehle(lernstand, 'buchstaben', BUCHSTABEN, zufall);
+  const passend = zufall.wahl(WOERTER.filter(w => w.anlaut === b));
+  const fremd = (w) => w.anlaut !== b && !klingenAehnlich(w.anlaut, b) && !w.wort.startsWith(b);
+  const { auswahl, richtig } = mitRichtigem(zufall.stichprobe(WOERTER.filter(fremd), anzahl - 1), passend, zufall);
+  return {
+    art: 'kleinbild', buchstabe: b, zeigt: b.toLowerCase(), auswahl: auswahl.map(nur), richtig,
+    ansage: `Das ist ein kleiner Buchstabe. Welches Bild fängt damit an? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
+    erklaerung: `Das ist das kleine ${b} . ${passend.wort} fängt mit ${b} an.`,
+    warum: auswahl.map(faengtAn),
+    lernt: { art: 'buchstaben', ding: b },
+  };
+}
+
+// Groß und klein durcheinander: Gesucht ist der kleine Buchstabe, der große liegt als Falle dabei.
+function gemischt(zufall, lernstand) {
+  const b = waehle(lernstand, 'buchstaben', ABC, zufall), klein = b.toLowerCase();
+  const fallen = zufall.stichprobe(VERWECHSLER[klein], 2);
+  const grosse = zufall.stichprobe(ABC.filter(x => x !== b), 2);
+  const { auswahl, richtig } = mitRichtigem(zufall.mische([b, ...fallen, ...grosse]), klein, zufall);
+  return {
+    art: 'gemischt', buchstabe: b, auswahl, richtig,
+    ansage: `Wo ist das kleine ${b} ? ${b} wie ${WIE[b]}.`,
+    erklaerung: `Das ist das kleine ${b} . Das große ${b} und das kleine ${b} gehören zusammen.`,
+    warum: auswahl.map(benenne),
+    lernt: { art: 'buchstaben', ding: b },
+  };
+}
+
+function klein(zufall, lernstand, nurHoeren, anzahl = 4, fallen = 1) {
+  const b = waehle(lernstand, 'buchstaben', ABC, zufall);
+  const { auswahl, richtig } = kleine(b, zufall, anzahl, Math.min(fallen, VERWECHSLER[b.toLowerCase()].length));
   return {
     art: nurHoeren ? 'hoerenklein' : 'klein', buchstabe: b, auswahl, richtig,
     ansage: nurHoeren ? `Wo ist das kleine ${b} ? ${b} wie ${WIE[b]}.` : `Das ist das große ${b} wie ${WIE[b]}. Wo ist das kleine ${b} ?`,
@@ -75,13 +124,21 @@ function klein(zufall, lernstand, nurHoeren) {
 function neueAufgabe(stufe, zufall, einstellungen, lernstand) {
   if (stufe <= 2) return hoeren(stufe, zufall, lernstand);
   if (stufe === 3) return bild(zufall, lernstand);
-  return klein(zufall, lernstand, stufe === 5);
+  if (stufe <= 5) return klein(zufall, lernstand, stufe === 5);
+  if (stufe === 6) return klein(zufall, lernstand, true, 5, 2);
+  if (stufe === 7) return gross(zufall, lernstand);
+  if (stufe === 8) return kleinBild(zufall, lernstand);
+  if (stufe === 9) return gemischt(zufall, lernstand);
+  const w = zufall.zahl();
+  return w < 0.3 ? klein(zufall, lernstand, true, 6, 3) : w < 0.55 ? gross(zufall, lernstand, 6)
+    : w < 0.8 ? kleinBild(zufall, lernstand, 5) : gemischt(zufall, lernstand);
 }
 
 function zeige(aufgabe, flaeche, runde) {
-  const hoert = aufgabe.art === 'hoeren' || aufgabe.art === 'hoerenklein';
-  const oben = hoert ? el('div', 'vorbild ohr', '👂') : el('div', 'vorbild buchstabe', aufgabe.buchstabe);
-  const knoepfe = aufgabe.art === 'bild'
+  const hoert = ['hoeren', 'hoerenklein', 'gemischt'].includes(aufgabe.art);
+  const oben = hoert ? el('div', 'vorbild ohr', '👂')
+    : el('div', `vorbild buchstabe${aufgabe.zeigt ? ' schulschrift' : ''}`, aufgabe.zeigt ?? aufgabe.buchstabe);
+  const knoepfe = aufgabe.art === 'bild' || aufgabe.art === 'kleinbild'
     ? aufgabe.auswahl.map(w => wortkarte(w))
     : aufgabe.auswahl.map((b) => { const k = el('button', 'karte buchstabenkarte schulschrift', b); k.type = 'button'; return k; });
   flaeche.append(el('div', 'spalte', [oben, el('div', `kartenzeile n${knoepfe.length}`, knoepfe)]));

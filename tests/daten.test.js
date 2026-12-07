@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GRUPPEN, SORTIER_THEMEN, PAAR_THEMEN, ABLAEUFE, STICKER } from '../app/js/kern/daten.js';
+import { GRUPPEN, SORTIER_THEMEN, SORTIER_THEMEN_DREI, PAAR_THEMEN, ABLAEUFE, STICKER } from '../app/js/kern/daten.js';
 
 test('mindestens zehn Gruppen mit je sechs Emoji', () => {
   const namen = Object.keys(GRUPPEN);
@@ -34,6 +34,25 @@ test('Sortierthemen: vier Themen, je Korb acht Dinge, keines in beiden', () => {
     const [a, b] = t.dinge;
     assert.ok(a.length >= 8 && b.length >= 8, name);
     assert.equal(new Set([...a, ...b]).size, a.length + b.length, name);
+  }
+});
+
+test('Sortierthemen mit drei Körben: vier Themen, je Korb mindestens sechs Dinge, keines in zwei Körben', () => {
+  assert.equal(Object.keys(SORTIER_THEMEN_DREI).length, 4);
+  for (const name of Object.keys(SORTIER_THEMEN_DREI)) assert.ok(!SORTIER_THEMEN[name], name);
+  for (const [name, t] of Object.entries(SORTIER_THEMEN_DREI)) {
+    assert.equal(t.koerbe.length, 3, name);
+    assert.equal(t.dinge.length, 3, name);
+    assert.ok(t.ansage.length > 0);
+    for (const k of t.koerbe) assert.ok(k.symbol && k.wort && k.satz && k.hier, name);
+    assert.equal(new Set(t.koerbe.map(k => k.symbol)).size, 3, name);
+    for (const liste of t.dinge) assert.ok(liste.length >= 6, name);
+    const alle = t.dinge.flat();
+    assert.equal(new Set(alle).size, alle.length, name);
+    // Auf Stufe 10 liegen zehn Dinge auf dem Tisch.
+    assert.ok(alle.length >= 10, name);
+    // Das Zeichen eines Korbs liegt nicht selbst als Ding auf dem Tisch.
+    for (const k of t.koerbe) assert.ok(!alle.includes(k.symbol), `${name}: ${k.symbol}`);
   }
 });
 

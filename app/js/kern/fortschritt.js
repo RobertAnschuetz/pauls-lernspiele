@@ -2,7 +2,7 @@
 import { ALLE_SPIEL_IDS } from './bereiche.js';
 
 export const STICKER_JE_SEITE = 60;
-export const HOECHSTE_STUFE = 5;
+export const HOECHSTE_STUFE = 10;
 const RUNDEN_BIS_AUFSTIEG = 3;
 const SCHWACHE_BIS_ABSTIEG = 2;
 

@@ -3,7 +3,10 @@ import { el } from '../kern/dom.js';
 import { blinke } from '../kern/rueckmeldung.js';
 import { formSvg, FORMEN, FARBEN } from '../kern/formen.js';
 
-const AUSWAHL = [3, 4, 4, 5, 5];
+const AUSWAHL = [3, 4, 4, 5, 5, 5, 6, 6, 6, 6];
+const RASTER = [3, 4, 4, 4, 4, 5, 5, 5, 5, 5];
+const GLEICH_GROSS_AB = 8; // ab hier sind alle falschen Teile so groß wie die Lücke
+const KNAPP_AB = 10; // ab hier unterscheiden sich falsche Teile nur um ein versetztes Kästchen
 const TEILFARBEN = ['rot', 'gelb', 'gruen', 'orange', 'lila', 'rosa'];
 
 const schiebe = (zellen) => {
@@ -38,12 +41,36 @@ function wachse(raster, k, zufall) {
   return zellen;
 }
 
+const haengtZusammen = (zellen) => {
+  const offen = [zellen[0]], gesehen = new Set([zellen[0].join(',')]);
+  while (offen.length) {
+    const [x, y] = offen.pop();
+    for (const z of zellen) {
+      if (Math.abs(z[0] - x) + Math.abs(z[1] - y) === 1 && !gesehen.has(z.join(','))) { gesehen.add(z.join(',')); offen.push(z); }
+    }
+  }
+  return gesehen.size === zellen.length;
+};
+
+// Fast dieselbe Form: Ein Kästchen sitzt an einer anderen Stelle.
+function fastGleich(zellen, raster, zufall) {
+  for (let versuch = 0; versuch < 40; versuch++) {
+    const rest = zufall.mische(zellen).slice(1);
+    const [x, y] = zufall.wahl(rest), [dx, dy] = zufall.wahl([[1, 0], [-1, 0], [0, 1], [0, -1]]);
+    const neu = [x + dx, y + dy];
+    if (neu[0] < 0 || neu[1] < 0 || neu[0] >= raster || neu[1] >= raster || zellen.some(z => z[0] === neu[0] && z[1] === neu[1])) continue;
+    if (haengtZusammen([...rest, neu])) return [...rest, neu];
+  }
+  return wachse(raster, zellen.length, zufall);
+}
+
 function luecke(stufe, zufall) {
-  const raster = stufe === 1 ? 3 : 4;
-  const groesse = stufe === 1 ? zufall.ganz(3, 4) : stufe === 4 ? 5 : stufe === 5 ? zufall.ganz(4, 5) : 4;
+  const raster = RASTER[stufe - 1];
+  const groesse = stufe === 1 ? zufall.ganz(3, 4) : stufe === 4 ? 5 : stufe === 5 ? zufall.ganz(4, 5)
+    : stufe <= 3 ? 4 : stufe === 6 ? 5 : stufe === 9 ? zufall.ganz(6, 7) : stufe === 10 ? 7 : 6;
   let loch;
   do loch = wachse(raster, groesse, zufall);
-  while (stufe === 5 && normiere(spiegle(loch)) === normiere(loch));
+  while (stufe >= 5 && normiere(spiegle(loch)) === normiere(loch));
 
   const formen = [schiebe(loch)];
   const kennungen = new Set([normiere(loch)]);
@@ -53,10 +80,11 @@ function luecke(stufe, zufall) {
     kennungen.add(k);
     formen.push(schiebe(zellen));
   };
-  if (stufe === 5) merke(spiegle(loch));
+  if (stufe >= 5) merke(spiegle(loch));
   while (formen.length < AUSWAHL[stufe - 1]) {
-    const k = Math.min(5, Math.max(3, groesse + zufall.wahl([-1, 0, 0, 0, 1])));
-    merke(wachse(4, k, zufall));
+    if (stufe >= KNAPP_AB) { merke(fastGleich(loch, raster, zufall)); continue; }
+    const k = stufe >= GLEICH_GROSS_AB ? groesse : Math.min(stufe >= 6 ? 7 : 5, Math.max(3, groesse + zufall.wahl([-1, 0, 0, 0, 1])));
+    merke(wachse(stufe >= 6 ? raster : 4, k, zufall));
   }
 
   const drehung = (richtig) => (stufe < 3 ? 0 : richtig ? zufall.wahl([90, 180, 270]) : zufall.wahl([0, 90, 180, 270]));
@@ -71,9 +99,9 @@ function luecke(stufe, zufall) {
 }
 
 function enthalten(stufe, zufall) {
-  const anzahl = stufe === 2 ? 2 : 3;
+  const anzahl = stufe === 2 ? 2 : stufe >= 9 ? 4 : 3;
   const farbe = zufall.wahl(['blau', 'rot', 'gruen', 'orange', 'lila']);
-  const formen = zufall.stichprobe(FORMEN, 5);
+  const formen = zufall.stichprobe(FORMEN, stufe >= 9 ? 6 : 5);
   const imBild = formen.slice(0, anzahl);
   const auswahl = zufall.mische(formen).map(form => ({ form, farbe, groesse: 3 }));
   return {
@@ -86,7 +114,7 @@ function enthalten(stufe, zufall) {
 }
 
 function neueAufgabe(stufe, zufall) {
-  if (stufe === 1 || stufe === 4) return luecke(stufe, zufall);
+  if (stufe === 1 || stufe === 4 || (stufe >= 6 && stufe !== 9)) return luecke(stufe, zufall);
   return zufall.zahl() < (stufe === 5 ? 0.6 : 0.5) ? luecke(stufe, zufall) : enthalten(stufe, zufall);
 }
 
@@ -114,7 +142,7 @@ function zeigeLuecke(aufgabe, flaeche, runde) {
     k.type = 'button';
     const breite = Math.max(...teil.zellen.flat()) + 1;
     k.innerHTML = kaestchen(teil.zellen, farben[i], breite);
-    k.firstChild.style.width = `${breite * 22}%`;
+    k.firstChild.style.width = `${Math.min(94, breite * 22)}%`;
     k.firstChild.style.transform = `rotate(${teil.drehung}deg)`;
     k.addEventListener('click', () => {
       if (i !== aufgabe.richtig) { runde.fehler(k); return; }
@@ -130,6 +158,7 @@ function zeigeLuecke(aufgabe, flaeche, runde) {
 }
 
 const VERSATZ = [[-20, -12], [20, -4], [0, 20]];
+const VERSATZ_VIER = [[-22, -18], [22, -10], [-12, 22], [18, 24]];
 
 function zeigeEnthalten(aufgabe, flaeche, runde) {
   const offen = new Set(aufgabe.enthalten);
@@ -137,7 +166,8 @@ function zeigeEnthalten(aufgabe, flaeche, runde) {
   const ebenen = aufgabe.teile.map((t, i) => {
     const e = el('span', 'stapelform');
     e.innerHTML = formSvg(t);
-    e.style.translate = `${VERSATZ[i][0]}% ${VERSATZ[i][1]}%`;
+    const versatz = (aufgabe.teile.length > 3 ? VERSATZ_VIER : VERSATZ)[i];
+    e.style.translate = `${versatz[0]}% ${versatz[1]}%`;
     return e;
   });
   stapel.append(...ebenen);
@@ -157,7 +187,7 @@ function zeigeEnthalten(aufgabe, flaeche, runde) {
     });
     return k;
   });
-  flaeche.append(el('div', 'formfeld', [stapel, el('div', 'teilauswahl n5', knoepfe)]));
+  flaeche.append(el('div', 'formfeld', [stapel, el('div', `teilauswahl n${knoepfe.length}`, knoepfe)]));
   return { hilfe: () => { const i = [...offen][0]; if (i !== undefined) blinke(knoepfe[i]); } };
 }
 

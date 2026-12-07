@@ -5,7 +5,13 @@ import { LINIEN, FORMEN_SPUR, ZIFFERN, BUCHSTABEN_FORM, punkteVon, BREITE, HOEHE
 
 const RAND = 10;
 const SAETZE = { linie: LINIEN, form: FORMEN_SPUR, ziffer: ZIFFERN, buchstabe: BUCHSTABEN_FORM };
-const ARTEN = [['linie'], ['form'], ['ziffer'], ['buchstabe'], ['ziffer', 'buchstabe']];
+const ARTEN = [['linie'], ['form'], ['ziffer'], ['buchstabe'], ['ziffer', 'buchstabe'],
+  ['ziffer', 'buchstabe'], ['zahl'], ['ziffer', 'buchstabe'], ['wort'], ['wort']];
+// Kurze Wörter, die ein Vorschulkind kennt. Geschrieben wird in Großbuchstaben.
+const WOERTER = ['Paul', 'Mama', 'Papa', 'Oma', 'Opa'];
+const STRENG = [5, 6, 7]; // Absetzen mitten im Strich heißt: Der Strich beginnt von vorn.
+const BLASS = [8, 10]; // Die Vorlage verschwindet nach kurzer Zeit: aus dem Kopf schreiben.
+const RADIUS = [10, 10, 14, 14, 11, 9, 11, 14, 12, 14];
 
 // Rückt in der Punktfolge vor, solange der nächste Punkt in Reichweite des Fingers liegt.
 export function spurSchritt(punkte, index, finger, radius) {
@@ -15,8 +21,8 @@ export function spurSchritt(punkte, index, finger, radius) {
 }
 
 // Bildschirmpunkt → Punkt im Feld. Das Feld sitzt mittig im Bild, egal welche Form das Bild hat.
-export function punktBei(rechteck, x, y) {
-  const b = BREITE + 2 * RAND, h = HOEHE + 2 * RAND;
+export function punktBei(rechteck, x, y, breite = BREITE) {
+  const b = breite + 2 * RAND, h = HOEHE + 2 * RAND;
   const einheit = Math.min(rechteck.width / b, rechteck.height / h);
   const links = rechteck.left + (rechteck.width - b * einheit) / 2;
   const oben = rechteck.top + (rechteck.height - h * einheit) / 2;
@@ -25,15 +31,23 @@ export function punktBei(rechteck, x, y) {
 
 function neueAufgabe(stufe, zufall) {
   const art = zufall.wahl(ARTEN[stufe - 1]);
-  const name = zufall.wahl(Object.keys(SAETZE[art]));
-  const striche = SAETZE[art][name].map(pfad => punkteVon(pfad, 6).map(p => p.map(z => Math.round(z * 10) / 10)));
-  const streng = stufe === 5;
+  const name = art === 'zahl' ? String(zufall.ganz(10, 20)) : art === 'wort' ? zufall.wahl(WOERTER)
+    : zufall.wahl(Object.keys(SAETZE[art]));
+  // Zahlen und Wörter bestehen aus mehreren Zeichen nebeneinander; jedes Zeichen ist ein Feld breit.
+  const zeichen = art === 'zahl' ? [...name].map(z => ZIFFERN[z]) : art === 'wort' ? [...name.toUpperCase()].map(b => BUCHSTABEN_FORM[b])
+    : [SAETZE[art][name]];
+  const striche = zeichen.flatMap((pfade, nr) => pfade.map(pfad =>
+    punkteVon(pfad, 6).map(([x, y]) => [Math.round((x + nr * BREITE) * 10) / 10, Math.round(y * 10) / 10])));
+  const streng = STRENG.includes(stufe), blass = BLASS.includes(stufe);
   let ansage = 'Fahre die Linie mit dem Finger nach. Folge dem grünen Punkt.';
   if (art === 'ziffer') ansage = `Das ist die ${zahlwort(Number(name))}. Schreibe sie mit dem Finger nach.`;
   if (art === 'buchstabe') ansage = `Das ist ein ${name} wie ${WIE[name]}. Schreibe es mit dem Finger nach.`;
+  if (art === 'zahl') ansage = `Das ist die ${zahlwort(Number(name))}. Schreibe sie mit dem Finger nach.`;
+  if (art === 'wort') ansage = `Das ist das Wort ${name}. Schreibe es mit dem Finger nach.`;
   if (streng) ansage += ' Setze den Finger bei jedem Strich erst am Ende ab.';
+  if (blass) ansage += ' Schau gut hin: Die Linie verschwindet gleich. Dann schreibst du aus dem Kopf.';
   // In den ersten Stufen muss der Finger näher an der Linie bleiben: Abkürzen geht nicht mehr.
-  return { art, name, striche, streng, radius: streng ? 11 : stufe <= 2 ? 10 : 14, ansage };
+  return { art, name, striche, streng, blass, breite: zeichen.length * BREITE, radius: RADIUS[stufe - 1], ansage };
 }
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -45,8 +59,8 @@ const svg = (tag, eigenschaften = {}) => {
 const alsPunkte = (p) => p.map(q => q.join(',')).join(' ');
 
 function zeige(aufgabe, flaeche, runde) {
-  const radius = aufgabe.radius;
-  const bildflaeche = svg('svg', { viewBox: `${-RAND} ${-RAND} ${BREITE + 2 * RAND} ${HOEHE + 2 * RAND}`, class: 'spurbild' });
+  const radius = aufgabe.radius, breite = aufgabe.breite ?? BREITE;
+  const bildflaeche = svg('svg', { viewBox: `${-RAND} ${-RAND} ${breite + 2 * RAND} ${HOEHE + 2 * RAND}`, class: `spurbild${aufgabe.blass ? ' blass' : ''}` });
   const vorlage = aufgabe.striche.map(s => svg('polyline', { points: alsPunkte(s), class: 'spurvorlage' }));
   const fertig = aufgabe.striche.map(() => svg('polyline', { class: 'spurfarbe' }));
   const punkt = svg('circle', { r: 6, class: 'spurpunkt' });
@@ -62,12 +76,14 @@ function zeige(aufgabe, flaeche, runde) {
     const ziel = s[Math.min(index, s.length - 1)];
     punkt.setAttribute('cx', ziel[0]);
     punkt.setAttribute('cy', ziel[1]);
+    // Ohne Vorlage zeigt der grüne Punkt nur, wo der Strich beginnt. Er läuft nicht voraus.
+    if (aufgabe.blass && !geschafft) punkt.setAttribute('visibility', index > 0 ? 'hidden' : 'visible');
   }
 
   function folge(e) {
     if (geschafft) return;
     const s = aufgabe.striche[strich];
-    index = spurSchritt(s, index, punktBei(bildflaeche.getBoundingClientRect(), e.clientX, e.clientY), radius);
+    index = spurSchritt(s, index, punktBei(bildflaeche.getBoundingClientRect(), e.clientX, e.clientY, breite), radius);
     if (index >= s.length) {
       fertig[strich].setAttribute('points', alsPunkte(s));
       if (strich === aufgabe.striche.length - 1) {
@@ -95,6 +111,7 @@ function zeige(aufgabe, flaeche, runde) {
       finger = null;
       // Im strengen Modus beginnt ein abgebrochener Strich von vorn.
       if (aufgabe.streng && !geschafft && index > 0) { index = 0; male(); }
+      else if (aufgabe.blass && !geschafft) male();
     });
   }
 
@@ -104,8 +121,9 @@ function zeige(aufgabe, flaeche, runde) {
   let laeuft = null;
   return {
     hilfe() {
-      // Ein Punkt läuft den Strich vor, der gerade dran ist.
+      // Ein Punkt läuft den Strich vor, der gerade dran ist. Die verschwundene Vorlage kommt kurz zurück.
       clearInterval(laeuft);
+      if (aufgabe.blass) { bildflaeche.classList.add('zeigen'); setTimeout(() => bildflaeche.classList.remove('zeigen'), 2600); }
       const s = aufgabe.striche[strich];
       let i = index;
       const erster = s[Math.min(i, s.length - 1)];

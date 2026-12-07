@@ -8,9 +8,9 @@ const DINGE = ['🍎', '🐑', '⭐', '🐟', '🚗', '🎈', '🌼', '🐞', '�
 const LAUT_ZAEHLEN_BIS = 12; // darüber wäre das Vorzählen zu lang
 
 // Drei aufsteigende Zahlen in der Nähe der richtigen, die richtige ist dabei.
-function auswahlUm(richtig, min, max, zufall) {
+function auswahlUm(richtig, min, max, zufall, weite = 3) {
   const nah = [];
-  for (let n = richtig - 3; n <= richtig + 3; n++) if (n !== richtig && n >= min && n <= max) nah.push(n);
+  for (let n = richtig - weite; n <= richtig + weite; n++) if (n !== richtig && n >= min && n <= max) nah.push(n);
   return [richtig, ...zufall.stichprobe(nah, 2)].sort((a, b) => a - b);
 }
 const vorgezaehlt = (n) => Array.from({ length: n }, (_, i) => zahlwort(i + 1)).join(', ');
@@ -40,19 +40,32 @@ function mehr(zufall, min, max, hoechsterUnterschied) {
   };
 }
 
-function plus(zufall) {
-  const a = zufall.ganz(1, 9), b = zufall.ganz(1, 10 - a);
+// max: größtes Ergebnis. ueberZehn: Die Summe springt über die Zehn (8 + 5). eng: Die Antworten liegen dicht beieinander.
+function plus(zufall, max = 10, { ueberZehn = false, eng = false } = {}) {
+  const a = ueberZehn ? zufall.ganz(5, 9) : zufall.ganz(1, max - 1);
+  const b = ueberZehn ? zufall.ganz(11 - a, 9) : zufall.ganz(1, max - a);
   return {
-    art: 'plus', emoji: zufall.wahl(DINGE), a, b, ergebnis: a + b, auswahl: auswahlUm(a + b, 1, 12, zufall),
+    art: 'plus', emoji: zufall.wahl(DINGE), a, b, ergebnis: a + b, auswahl: auswahlUm(a + b, 1, max + 2, zufall, eng ? 2 : 3),
     ansage: 'Wie viele sind es zusammen?',
     erklaerung: `${zahlwort(a)} und ${zahl(b)} sind zusammen ${zahl(a + b)}.`,
   };
 }
 
-function minus(zufall) {
-  const a = zufall.ganz(2, 10), b = zufall.ganz(1, a);
+// Drei Mengen zusammenzählen, höchstens 20. Erklärt wird in zwei Schritten.
+function plusDrei(zufall) {
+  const a = zufall.ganz(1, 8), b = zufall.ganz(1, 8), c = zufall.ganz(1, Math.min(8, 20 - a - b));
   return {
-    art: 'minus', emoji: zufall.wahl(DINGE), a, b, ergebnis: a - b, auswahl: auswahlUm(a - b, 0, 10, zufall),
+    art: 'plus', emoji: zufall.wahl(DINGE), a, b, c, ergebnis: a + b + c, auswahl: auswahlUm(a + b + c, 3, 22, zufall, 2),
+    ansage: 'Wie viele sind es zusammen?',
+    erklaerung: `${zahlwort(a)} und ${zahl(b)} sind ${zahl(a + b)}. ${zahlwort(a + b)} und ${zahl(c)} sind ${zahl(a + b + c)}.`,
+  };
+}
+
+function minus(zufall, max = 10, { ueberZehn = false, eng = false } = {}) {
+  const a = ueberZehn ? zufall.ganz(11, 18) : zufall.ganz(2, max);
+  const b = ueberZehn ? zufall.ganz(a - 9, 9) : zufall.ganz(1, a);
+  return {
+    art: 'minus', emoji: zufall.wahl(DINGE), a, b, ergebnis: a - b, auswahl: auswahlUm(a - b, 0, max, zufall, eng ? 2 : 3),
     ansage: 'Einige gehen weg. Wie viele bleiben übrig?',
     erklaerung: `Es waren ${zahl(a)}. ${b === 1 ? 'Eins geht' : `${zahlwort(b)} gehen`} weg. ${a - b === 0 ? 'Es bleibt keins' : a - b === 1 ? 'Es bleibt eins' : `Es bleiben ${zahl(a - b)}`}.`,
   };
@@ -64,7 +77,13 @@ function neueAufgabe(stufe, zufall) {
   if (stufe === 2) return w < 0.6 ? zaehle(zufall, 3, 10) : mehr(zufall, 1, 10, 5);
   if (stufe === 3) return w < 0.5 ? zaehle(zufall, 5, 12) : mehr(zufall, 1, 12, 2);
   if (stufe === 4) return w < 0.5 ? zaehle(zufall, 8, 20) : plus(zufall);
-  return w < 0.3 ? mehr(zufall, 8, 20, 1) : w < 0.65 ? plus(zufall) : minus(zufall);
+  if (stufe === 5) return w < 0.3 ? mehr(zufall, 8, 20, 1) : w < 0.65 ? plus(zufall) : minus(zufall);
+  if (stufe === 6) return w < 0.3 ? mehr(zufall, 12, 20, 1) : w < 0.65 ? plus(zufall, 12) : minus(zufall, 12);
+  if (stufe === 7) return w < 0.5 ? plus(zufall, 15) : minus(zufall, 15);
+  if (stufe === 8) return w < 0.5 ? plus(zufall, 20, { eng: true }) : minus(zufall, 20, { eng: true });
+  const ueber = { ueberZehn: true, eng: true };
+  if (stufe === 9) return w < 0.5 ? plus(zufall, 18, ueber) : minus(zufall, 18, ueber);
+  return w < 0.5 ? plusDrei(zufall) : w < 0.75 ? plus(zufall, 18, ueber) : minus(zufall, 18, ueber);
 }
 
 // Eine Menge von Dingen. Antippen zählt mit: Das Ding bekommt seine Nummer.
@@ -120,9 +139,13 @@ function zeige(aufgabe, flaeche, runde) {
     erklaere = () => oben.zaehleDurch(0, aufgabe.anzahl <= LAUT_ZAEHLEN_BIS ? 420 : 120);
   } else if (aufgabe.art === 'plus') {
     const zaehler = { n: 0 };
-    const [a, b] = [menge(aufgabe.emoji, aufgabe.a, { zaehler }), menge(aufgabe.emoji, aufgabe.b, { zaehler })];
-    oben = el('div', 'rechnung', [a, el('span', 'rechenzeichen', '+'), b]);
-    erklaere = () => { zaehler.n = 0; [...a.children, ...b.children].forEach(d => { delete d.dataset.nr; }); b.zaehleDurch(a.zaehleDurch(1, 260), 260); };
+    const mengen = [aufgabe.a, aufgabe.b, aufgabe.c].filter(Boolean).map(n => menge(aufgabe.emoji, n, { zaehler }));
+    oben = el('div', `rechnung teile${mengen.length}`, mengen.flatMap((m, i) => (i ? [el('span', 'rechenzeichen', '+'), m] : [m])));
+    erklaere = () => {
+      zaehler.n = 0;
+      mengen.forEach(m => [...m.children].forEach(d => { delete d.dataset.nr; }));
+      mengen.reduce((wann, m) => m.zaehleDurch(wann, 260), 1);
+    };
   } else {
     oben = menge(aufgabe.emoji, aufgabe.a, { durchgestrichen: aufgabe.b });
     erklaere = () => oben.zaehleDurch(0, 300);

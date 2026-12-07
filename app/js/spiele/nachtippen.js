@@ -2,7 +2,8 @@
 import { el } from '../kern/dom.js';
 import { klang, blinke } from '../kern/rueckmeldung.js';
 
-const LAENGE = [2, 3, 4, 5, 6], FELDER = [4, 4, 6, 6, 9];
+const LAENGE = [2, 3, 4, 5, 6, 6, 7, 7, 8, 9], FELDER = [4, 4, 6, 6, 9, 9, 9, 9, 9, 9];
+const SCHNELL = [6, 8, 10]; // auf diesen Stufen leuchten die Tiere kürzer auf
 const TASTEN = [
   ['🐸', '#57c785', 262], ['🦊', '#ff9838', 294], ['🐳', '#4aa8ff', 330], ['🐷', '#ff9ec7', 349], ['🐥', '#ffcf3f', 392],
   ['🦄', '#b07cf7', 440], ['🐞', '#f2545b', 494], ['🐢', '#2fa87a', 523], ['🐙', '#c084fc', 587],
@@ -15,11 +16,12 @@ function neueAufgabe(stufe, zufall) {
     const f = zufall.ganz(0, felder - 1);
     if (f !== folge[folge.length - 1]) folge.push(f);
   }
-  return { felder, folge, ansage: 'Schau genau zu. Dann tippe die Tiere in derselben Reihenfolge an.' };
+  return { felder, folge, schnell: SCHNELL.includes(stufe), ansage: 'Schau genau zu. Dann tippe die Tiere in derselben Reihenfolge an.' };
 }
 
 function zeige(aufgabe, flaeche, runde) {
   let stelle = 0, spieltVor = true, lauf = 0, fuehren = false;
+  const an = aufgabe.schnell ? 380 : AN_MS, pause = aufgabe.schnell ? 170 : PAUSE_MS;
   const tasten = Array.from({ length: aufgabe.felder }, (_, i) => {
     const [emoji, farbe, frequenz] = TASTEN[i];
     const t = el('button', 'taste', el('span', 'emoji', emoji));
@@ -54,14 +56,14 @@ function zeige(aufgabe, flaeche, runde) {
     spieltVor = true;
     feld.classList.add('wartet');
     aufgabe.folge.forEach((i, n) => {
-      setTimeout(() => { if (dieser === lauf && feld.isConnected) leuchte(i, AN_MS); }, verzoegerung + n * (AN_MS + PAUSE_MS));
+      setTimeout(() => { if (dieser === lauf && feld.isConnected) leuchte(i, an); }, verzoegerung + n * (an + pause));
     });
     setTimeout(() => {
       if (dieser !== lauf || !feld.isConnected) return;
       spieltVor = false;
       feld.classList.remove('wartet');
       if (fuehren) blinke(tasten[aufgabe.folge[stelle]].t);
-    }, verzoegerung + aufgabe.folge.length * (AN_MS + PAUSE_MS));
+    }, verzoegerung + aufgabe.folge.length * (an + pause));
   }
 
   flaeche.append(feld);

@@ -2,7 +2,7 @@
 // Ansagen werden in Stücke zerlegt (app/js/kern/saetze.js); jedes Stück zählt nur einmal.
 import { SPIELE } from '../app/js/spiele/index.js';
 import { erzeugeZufall } from '../app/js/kern/zufall.js';
-import { leererStand } from '../app/js/kern/fortschritt.js';
+import { leererStand, HOECHSTE_STUFE } from '../app/js/kern/fortschritt.js';
 import { AUFTRAEGE } from '../app/js/kern/reise.js';
 import { zerlege, FESTE_SAETZE } from '../app/js/kern/saetze.js';
 
@@ -12,7 +12,7 @@ export function sammle(durchlaeufe = 6000) {
   const merke = (text) => { if (typeof text === 'string') for (const satz of zerlege(text)) alle.add(satz); };
   const stand = leererStand();
   for (const spiel of SPIELE) {
-    for (let stufe = 1; stufe <= 5; stufe++) {
+    for (let stufe = 1; stufe <= HOECHSTE_STUFE; stufe++) {
       for (let saat = 1; saat <= durchlaeufe; saat++) {
         const a = spiel.neueAufgabe(stufe, erzeugeZufall(saat * 7919 + stufe), stand.einstellungen, stand.lernstand);
         merke(a.ansage);

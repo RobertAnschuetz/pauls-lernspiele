@@ -1,6 +1,6 @@
 import { erzeugeZufall } from '../app/js/kern/zufall.js';
 
-export const STUFEN = [1, 2, 3, 4, 5];
+export const STUFEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export const EINSTELLUNGEN = { ton: true, vorlesen: true, punkte: true };
 
 // Ruft pruefe(aufgabe, stufe) für alle Stufen und viele Startwerte auf.

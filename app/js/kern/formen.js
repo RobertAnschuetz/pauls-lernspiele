@@ -6,6 +6,7 @@ export const FARBEN = {
   rot: '#f2545b', gelb: '#ffcf3f', blau: '#3d8bfd', gruen: '#3fbf7f',
   orange: '#ff9838', lila: '#9b6dff', rosa: '#ff9ec7', hellblau: '#9fd4ff',
   grau: '#9aa0a6', weiss: '#ffffff', schwarz: '#2e2e2e', braun: '#9c6b3f',
+  dunkelrot: '#9b1c2c', dunkelblau: '#1d3f8f', dunkelgruen: '#1c6b40', hellgruen: '#b4ecc0',
 };
 
 const PFADE = {

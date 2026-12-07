@@ -23,8 +23,10 @@ function zaehle(stufe, zufall) {
   };
 }
 
-function laenger(zufall) {
-  const [a, b] = zufall.stichprobe([1, 2, 3, 4], 2);
+// knapp: Die beiden Wörter unterscheiden sich nur um eine Silbe.
+function laenger(zufall, knapp = false) {
+  const kurz = knapp ? zufall.ganz(1, 3) : 0;
+  const [a, b] = knapp ? zufall.mische([kurz, kurz + 1]) : zufall.stichprobe([1, 2, 3, 4], 2);
   const links = zufall.wahl(mitSilben(a)), rechts = zufall.wahl(mitSilben(b));
   const [mehr, weniger] = a > b ? [links, rechts] : [rechts, links];
   return {
@@ -34,11 +36,11 @@ function laenger(zufall) {
   };
 }
 
-function alle(zufall) {
+function alle(zufall, karten = 5) {
   const zahl = zufall.ganz(1, 3), anzahl = zufall.ganz(2, 3);
   const auswahl = zufall.mische([
     ...zufall.stichprobe(mitSilben(zahl), anzahl),
-    ...zufall.stichprobe(WOERTER.filter(w => w.silben !== zahl), 5 - anzahl),
+    ...zufall.stichprobe(WOERTER.filter(w => w.silben !== zahl), karten - anzahl),
   ]);
   const treffer = auswahl.map((w, i) => (w.silben === zahl ? i : -1)).filter(i => i >= 0);
   return {
@@ -49,9 +51,42 @@ function alle(zufall) {
   };
 }
 
+// Drei Wörter mit verschieden vielen Silben: Welches ist das längste?
+function laengstes(zufall) {
+  const woerter = zufall.stichprobe([1, 2, 3, 4], 3).map(n => zufall.wahl(mitSilben(n)));
+  const meiste = woerter.reduce((a, b) => (b.silben > a.silben ? b : a));
+  return {
+    art: 'laengstes', auswahl: woerter.map(mitTeilen), richtig: woerter.indexOf(meiste),
+    ansage: `${aufzaehlung(woerter.map(w => w.wort))}? Welches Wort hat die meisten Silben? Klatsche alle drei.`,
+    erklaerung: `${geklatscht(meiste)} hat ${ZAHLWORT[meiste.silben]}. Das sind die meisten.`,
+    warum: woerter.map(w => `${geklatscht(w)} hat ${ZAHLWORT[w.silben]}.`),
+  };
+}
+
+// Welches Wort hat genauso viele Silben wie das Zielwort?
+function gleichViele(zufall, karten) {
+  const ziel = zufall.wahl(WOERTER);
+  const partner = zufall.wahl(mitSilben(ziel.silben).filter(w => w !== ziel));
+  const andere = zufall.stichprobe(WOERTER.filter(w => w.silben !== ziel.silben), karten - 1);
+  const richtig = zufall.ganz(0, karten - 1);
+  const auswahl = [...andere];
+  auswahl.splice(richtig, 0, partner);
+  return {
+    art: 'gleichviele', ziel: mitTeilen(ziel), auswahl: auswahl.map(mitTeilen), richtig,
+    ansage: `${ziel.wort}. Welches Wort hat genauso viele Silben wie ${ziel.wort}? ${aufzaehlung(auswahl.map(w => w.wort))}?`,
+    erklaerung: `${geklatscht(ziel)} hat ${ZAHLWORT[ziel.silben]}. ${geklatscht(partner)} hat auch ${ZAHLWORT[partner.silben]}.`,
+    warum: auswahl.map(w => `${geklatscht(w)} hat ${ZAHLWORT[w.silben]}.`),
+  };
+}
+
 function neueAufgabe(stufe, zufall) {
   if (stufe <= 3) return zaehle(stufe, zufall);
-  return stufe === 4 ? laenger(zufall) : alle(zufall);
+  if (stufe === 4) return laenger(zufall);
+  if (stufe === 5) return alle(zufall);
+  if (stufe === 6) return laenger(zufall, true);
+  if (stufe === 7) return alle(zufall, 6);
+  if (stufe === 8) return laengstes(zufall);
+  return gleichViele(zufall, stufe === 9 ? 4 : 6);
 }
 
 // Für jede Silbe ein Bogen mit klatschenden Händen: So sieht man, wie viele es sind.
@@ -84,11 +119,26 @@ function zeige(aufgabe, flaeche, runde) {
       erklaere: () => { zeigeBoegen(plaetze[0], aufgabe.links.teile); zeigeBoegen(plaetze[1], aufgabe.rechts.teile); },
     };
   }
+  if (aufgabe.art === 'laengstes' || aufgabe.art === 'gleichviele') {
+    // Unter jeder Karte ist Platz für die Klatschbögen; sie erscheinen beim Erklären.
+    const plaetze = aufgabe.auswahl.map(() => el('div', 'bogenplatz'));
+    const knoepfe = aufgabe.auswahl.map(w => wortkarte(w));
+    const zeile = el('div', `kartenzeile n${knoepfe.length}`, knoepfe.map((k, i) => el('div', 'kartemitbogen', [k, plaetze[i]])));
+    const obenPlatz = el('div', 'bogenplatz');
+    flaeche.append(el('div', 'spalte', aufgabe.ziel ? [el('div', 'vorbild', bild(aufgabe.ziel.emoji)), obenPlatz, zeile] : [zeile]));
+    return {
+      hilfe: eineRichtige(knoepfe, aufgabe.richtig, runde, null, aufgabe.warum),
+      erklaere: () => {
+        if (aufgabe.ziel) zeigeBoegen(obenPlatz, aufgabe.ziel.teile);
+        zeigeBoegen(plaetze[aufgabe.richtig], aufgabe.auswahl[aufgabe.richtig].teile);
+      },
+    };
+  }
   const marke = zahlKnopf(aufgabe.zahl, true);
   marke.disabled = true;
   marke.classList.add('marke');
   const knoepfe = aufgabe.auswahl.map(w => wortkarte(w));
-  flaeche.append(el('div', 'spalte', [marke, el('div', 'kartenzeile n5', knoepfe)]));
+  flaeche.append(el('div', 'spalte', [marke, el('div', `kartenzeile n${knoepfe.length}`, knoepfe)]));
   const hilfe = alleRichtigen(knoepfe, aufgabe.treffer, runde, aufgabe.warum);
   return { hilfe: () => { blinke(marke); hilfe(); } };
 }

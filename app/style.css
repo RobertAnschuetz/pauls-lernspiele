@@ -503,9 +503,9 @@ svg.labyrinth { width: 100%; height: 100%; touch-action: none; }
 .elternhinweis { font-size: 17px; font-weight: 500; margin: 0 0 12px; max-width: 60ch; opacity: 0.8; }
 .elternzeile { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 2px solid rgba(58, 46, 57, 0.08); }
 .elterntext { font-size: 20px; }
-.stufenwahl { display: flex; gap: 8px; }
+.stufenwahl { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .knopf.schalter, .knopf.stufenknopf { min-width: 64px; min-height: 52px; padding: 0 18px; border-radius: 16px; font-size: 19px; background: #efe7d6; box-shadow: 0 4px 0 var(--schatten); }
-.knopf.stufenknopf { min-width: 52px; padding: 0; }
+.knopf.stufenknopf { min-width: 46px; min-height: 46px; padding: 0; }
 .knopf.schalter.an, .knopf.stufenknopf.an { background: var(--gruen); color: #fff; }
 .knopf.schalter.warn { background: #f7d2cf; }
 
@@ -786,3 +786,67 @@ svg.spurbild { width: 100%; height: 100%; touch-action: none; }
 .tippliste li { margin-bottom: 6px; }
 
 .elternhinweis.auftraghinweis { padding: 10px 14px; border-radius: 14px; background: #e3f6ec; opacity: 1; max-width: none; }
+
+/* ---------- Stufen 6 bis 10 ---------- */
+
+/* Nachfahren ohne Vorlage: Die Linie ist erst zu sehen und verblasst dann. Bei der Hilfe kommt sie kurz zurück. */
+svg.spurbild.blass .spurvorlage { animation: verblassen 5.5s forwards; }
+svg.spurbild.blass.zeigen .spurvorlage { animation: none; opacity: 1; }
+@keyframes verblassen { 0%, 70% { opacity: 1; } 100% { opacity: 0.06; } }
+
+/* Unterschiede auf der 5×5-Tafel */
+.tafel.seite5 { grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 10px; }
+.tafel.seite5 .feld { font-size: clamp(24px, 5vmin, 52px); border-radius: 12px; }
+
+/* Sortieren mit drei Körben und mit vielen Dingen */
+.koerbe.k3 { grid-template-columns: repeat(3, 1fr); gap: var(--rand); }
+.dinge.viele { --bild: clamp(40px, 7.4vmin, 76px); gap: 10px; }
+
+/* Wege mit sieben oder acht Linien */
+.wegfeld.eng .wegziel { width: clamp(58px, 9.5vw, 110px); font-size: clamp(32px, 5.6vw, 64px); border-radius: 18px; }
+.wegfeld.eng .wegtier { font-size: clamp(32px, 5.6vw, 64px); }
+.wegfeld .wegtier.gefragt + .wegtier, .wegfeld .wegtier { justify-self: center; }
+
+/* Drei Würfel nebeneinander */
+.wuerfelreihe.n3 { gap: clamp(10px, 3vmin, 34px); }
+.wuerfelreihe.n3 .wuerfel { scale: 0.86; }
+
+/* Drei Mengen in einer Rechnung */
+.rechnung.teile3 { gap: 8px; }
+.rechnung.teile3 .menge { max-width: 250px; padding: 10px; }
+.rechnung.teile3 .zaehlding { font-size: clamp(26px, 4.6vmin, 46px); }
+
+/* Zahlenreihe mit zwei Lücken: Die Lücke, die gerade dran ist, ist kräftiger umrandet. */
+.reihenzahl.luecke.dran { border-color: #f2a100; border-style: solid; }
+.reihenteil.luecke.dran { border-color: #f2a100; border-style: solid; }
+
+/* Memory mit 14 bis 20 Karten */
+.memfeld.n14, .memfeld.n16, .memfeld.n18, .memfeld.n20 { gap: clamp(6px, 1.4vmin, 14px); }
+.memfeld.n14 { grid-template-columns: repeat(7, 1fr); }
+.memfeld.n16 { grid-template-columns: repeat(8, 1fr); }
+.memfeld.n18 { grid-template-columns: repeat(6, 1fr); }
+.memfeld.n20 { grid-template-columns: repeat(7, 1fr); }
+.memfeld.n14 .memkarte, .memfeld.n16 .memkarte { width: clamp(70px, 11vw, 128px); font-size: clamp(38px, 6.4vw, 76px); }
+.memfeld.n18 .memkarte, .memfeld.n20 .memkarte { width: clamp(64px, min(11vw, 17vh), 118px); font-size: clamp(34px, min(6.4vw, 10vh), 70px); }
+@media (orientation: portrait) {
+  .memfeld.n14, .memfeld.n16, .memfeld.n18, .memfeld.n20 { grid-template-columns: repeat(4, 1fr); }
+  .memfeld.n14 .memkarte, .memfeld.n16 .memkarte, .memfeld.n18 .memkarte, .memfeld.n20 .memkarte { width: clamp(64px, min(20vw, 12.5vh), 130px); font-size: clamp(34px, min(11vw, 7vh), 76px); }
+}
+
+/* Reihenfolge mit acht Karten */
+.ordnen.n8 { --bild: clamp(34px, 6.6vw, 80px); }
+.ordnen.n8 .ding, .ordnen.n8 .platz { width: calc(var(--bild) + 16px); height: calc(var(--bild) + 16px); }
+.ordnen.n8 .dinge, .ordnen.n8 .plaetze { gap: 8px; }
+@media (orientation: portrait) { .ordnen.n8 { --bild: clamp(30px, 6.6vw, 70px); } }
+
+/* Mehr Karten in einer Zeile: sieben oder acht Schatten, vier Uhren, vier Gläser */
+.kartenzeile.n7 .karte, .kartenzeile.n8 .karte { width: clamp(76px, 12.5vmin, 132px); font-size: clamp(42px, 8vmin, 84px); border-radius: 22px; }
+.kartenzeile.n4.uhren .uhrkarte { width: clamp(124px, 21vmin, 210px); }
+@media (orientation: portrait) { .kartenzeile.n4.uhren { max-width: 520px; } }
+.vorbild.halbzeit { white-space: nowrap; }
+.uhrstrich { stroke: #3a2e39; stroke-width: 1.6; stroke-linecap: round; }
+.uhrstrich.dick { stroke-width: 3; }
+.waagebalken.knapp.links { rotate: -4deg; }
+.waagebalken.knapp.rechts { rotate: 4deg; }
+.waagebalken.knapp.links .waagschale { rotate: 4deg; }
+.waagebalken.knapp.rechts .waagschale { rotate: -4deg; }
