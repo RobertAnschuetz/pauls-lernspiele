@@ -36,7 +36,7 @@ function karten(art, n, stufe, zufall) {
   if (art === 'zahlen') {
     const max = GROESSTE_ZAHL[stufe - 1];
     if (stufe >= 5) {
-      // Zahlen mit Sprüngen: n verschiedene aus 1 bis 20, nicht lückenlos.
+      // Zahlen mit Sprüngen: n verschiedene aus 1 bis max, nicht lückenlos.
       for (;;) {
         const z = zufall.stichprobe(Array.from({ length: max }, (_, i) => i + 1), n).sort((a, b) => a - b);
         if (z.some((x, i) => i > 0 && x !== z[i - 1] + 1)) return z.map((x, i) => ({ bild: String(x), rang: i }));

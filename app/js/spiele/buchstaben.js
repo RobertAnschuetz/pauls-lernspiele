@@ -97,7 +97,9 @@ function kleinBild(zufall, lernstand, anzahl = 4) {
 function gemischt(zufall, lernstand) {
   const b = waehle(lernstand, 'buchstaben', ABC, zufall), klein = b.toLowerCase();
   const fallen = zufall.stichprobe(VERWECHSLER[klein], 2);
-  const grosse = zufall.stichprobe(ABC.filter(x => x !== b), 2);
+  // Das große I sieht aus wie ein kleines l: Liegt ein l dabei, bleibt das I draußen.
+  const mitL = klein === 'l' || fallen.includes('l');
+  const grosse = zufall.stichprobe(ABC.filter(x => x !== b && !(mitL && x === 'I')), 2);
   const { auswahl, richtig } = mitRichtigem(zufall.mische([b, ...fallen, ...grosse]), klein, zufall);
   return {
     art: 'gemischt', buchstabe: b, auswahl, richtig,

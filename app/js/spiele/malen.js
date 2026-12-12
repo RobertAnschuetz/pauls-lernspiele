@@ -376,4 +376,6 @@ function zeige(aufgabe, flaeche, runde) {
 export default {
   id: 'malen', symbol: '🖌️', farbe: '#ffb86b', neueAufgabe, zeige,
   nachRunde: 'Male jetzt eines davon mit Stiften auf Papier.',
+  // Ein freies Bild kann nicht falsch sein: Ohne diese Bremse ginge es nach jeder Runde eine Stufe höher.
+  langsamerAufstieg: true,
 };

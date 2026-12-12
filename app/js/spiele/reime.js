@@ -16,7 +16,7 @@ function reim(stufe, zufall) {
     // Bilder aufeinander (aber nicht auf das Zielwort): Das verführt zum falschen Paar.
     const fallen = zufall.stichprobe(andere.filter(w => w.anlaut === ziel.anlaut), 2);
     const gruppen = REIMGRUPPEN.filter(g => g !== ziel.reim && reimgruppe(g).filter(w => andere.includes(w) && !fallen.includes(w)).length >= 2);
-    const paar = stufe >= 8 ? zufall.stichprobe(reimgruppe(zufall.wahl(gruppen)).filter(w => andere.includes(w) && !fallen.includes(w)), 2) : [];
+    const paar = stufe >= 8 && gruppen.length ? zufall.stichprobe(reimgruppe(zufall.wahl(gruppen)).filter(w => andere.includes(w) && !fallen.includes(w)), 2) : [];
     const fest = [...fallen, ...paar];
     falsche = [...fest, ...zufall.stichprobe(andere.filter(w => !fest.includes(w)), n - fest.length)];
   } else if (stufe >= 3) {
@@ -60,8 +60,9 @@ function beide(zufall) {
   const [ziel, ...partner] = zufall.stichprobe(reimgruppe(gruppe), 3);
   const andere = WOERTER.filter(w => w.reim !== gruppe && !fastReime(gruppe).includes(w.wort));
   const gruppen = REIMGRUPPEN.filter(g => g !== gruppe && reimgruppe(g).filter(w => andere.includes(w)).length >= 2);
-  const paar = zufall.stichprobe(reimgruppe(zufall.wahl(gruppen)).filter(w => andere.includes(w)), 2);
-  const rest = zufall.stichprobe(andere.filter(w => !paar.includes(w) && w.reim !== paar[0].reim), 2);
+  // Gibt es keine zweite Reimgruppe, bleibt das falsche Paar weg; dafür kommen zwei fremde Wörter mehr.
+  const paar = gruppen.length ? zufall.stichprobe(reimgruppe(zufall.wahl(gruppen)).filter(w => andere.includes(w)), 2) : [];
+  const rest = zufall.stichprobe(andere.filter(w => !paar.includes(w) && w.reim !== paar[0]?.reim), 4 - paar.length);
   const auswahl = zufall.mische([...partner, ...paar, ...rest]);
   return {
     art: 'beide', ziel: nur(ziel), auswahl: auswahl.map(nur), treffer: partner.map(p => auswahl.indexOf(p)).sort((a, b) => a - b),

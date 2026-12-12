@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import passtnicht from '../app/js/spiele/passtnicht.js';
+import passtnicht, { RUND } from '../app/js/spiele/passtnicht.js';
 import { GRUPPEN, gruppeVon } from '../app/js/kern/daten.js';
 import { fuerAlle } from './hilfe.js';
 
@@ -150,4 +150,14 @@ test('Stufe 9 und 10: im rechten Bild liegt kein Bild doppelt', () => {
     const doppelt = a.rechts.filter((e, i) => a.rechts.indexOf(e) !== i);
     assert.deepEqual(doppelt, []);
   });
+});
+
+// Ein Ball auf dem Kopf sieht aus wie ein Ball: So ein Unterschied wäre nicht zu finden.
+test('runde Bilder werden nie gedreht', () => {
+  let gedreht = 0;
+  fuerAlle(passtnicht, (a) => {
+    if (a.art === 'merkmal') for (const b of a.bilder) if (b.gedreht) { gedreht++; assert.ok(!RUND.includes(b.emoji), b.emoji); }
+    if (a.art === 'unterschiede') a.merkmale?.forEach((m, i) => { if (m?.gedreht) { gedreht++; assert.ok(!RUND.includes(a.links[i]), a.links[i]); } });
+  }, 600);
+  assert.ok(gedreht > 50, 'gedrehte Bilder gibt es weiterhin');
 });

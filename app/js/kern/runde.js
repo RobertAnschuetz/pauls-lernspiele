@@ -219,7 +219,10 @@ export function starteRunde(spiel, buehne, { stand, zufall, beiStand, beiEnde, t
   }
 
   function zeigeEnde() {
-    const ergebnis = rundeBeendet(stand, spiel.id, r.ohneHilfe, zufall, tag);
+    // Spiele ohne echte Prüfung (freies Malen) kennen keine Fehler: Dort zählt eine Runde höchstens als
+    // „gut“, nie als „ganz ohne Hilfe“. So braucht es drei Runden bis zur nächsten Stufe statt einer.
+    const ohneHilfe = spiel.langsamerAufstieg ? Math.min(r.ohneHilfe, AUFGABEN_JE_RUNDE - 1) : r.ohneHilfe;
+    const ergebnis = rundeBeendet(stand, spiel.id, ohneHilfe, zufall, tag);
     stand = ergebnis.stand;
     // Zählt die Runde für die Tagesreise? Dann gibt es dort einen Schritt weiter.
     const reise = nachRunde?.(stand, spiel.id) ?? null;

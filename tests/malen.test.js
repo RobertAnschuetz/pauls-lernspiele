@@ -153,3 +153,16 @@ test('Stifte: acht verschiedene Farben, jede mit eigenem Hinweis; das Blatt ist 
   assert.equal(new Set(STIFTE.map(s => s.nimm)).size, 8);
   assert.ok(BLATT[0] > BLATT[1]);
 });
+
+test('malen: steigt langsam auf (ein freies Bild kann nicht falsch sein)', async () => {
+  assert.equal(malen.langsamerAufstieg, true);
+  const { rundeBeendet, leererStand, stufeVon } = await import('../app/js/kern/fortschritt.js');
+  const { erzeugeZufall } = await import('../app/js/kern/zufall.js');
+  // So meldet die Runde das Malspiel: höchstens vier von fünf. Erst die dritte Runde hebt die Stufe.
+  let stand = leererStand();
+  const z = erzeugeZufall(1);
+  for (let runde = 1; runde <= 3; runde++) {
+    stand = rundeBeendet(stand, 'malen', 4, z).stand;
+    assert.equal(stufeVon(stand, 'malen'), runde < 3 ? 1 : 2, `nach Runde ${runde}`);
+  }
+});

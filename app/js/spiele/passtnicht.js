@@ -5,6 +5,8 @@ import { blinke } from '../kern/rueckmeldung.js';
 
 // Bilder, denen man ansieht, in welche Richtung sie schauen (fürs Spiegeln).
 const GERICHTET = ['🚗', '🚌', '🚜', '🚂', '🐄', '🐖', '🐑', '🐴', '🐐', '🦆', '🐇', '🐘', '🦒', '🦓', '🐅', '🐊', '🚲', '🚒', '🚁', '🐌', '🐜'];
+// Runde Bilder sehen auf dem Kopf genauso aus: Sie werden nie gedreht.
+export const RUND = ['🍩', '🍪', '⚽', '🪀', '🍊', '🎲', '🧩', '🕷️'];
 const ALLE = Object.values(GRUPPEN).flatMap(g => g.emoji);
 const NAMEN = Object.keys(GRUPPEN);
 const ANSAGE = 'Ein Bild passt nicht zu den anderen. Tippe es an.';
@@ -29,7 +31,7 @@ function merkmal(zufall, schwer) {
     anders = { gespiegelt: true };
   } else {
     emoji = zufall.wahl(ALLE);
-    anders = zufall.zahl() < 0.5 ? { gedreht: 180 } : { klein: true };
+    anders = zufall.zahl() < 0.5 && !RUND.includes(emoji) ? { gedreht: 180 } : { klein: true };
   }
   const bilder = [0, 1, 2, 3].map(i => (i === falsch ? { emoji, ...anders } : { emoji }));
   return { art: 'merkmal', bilder, falsch, ansage: ANSAGE };
@@ -49,7 +51,7 @@ function unterschiede(zufall, seite, anzahl, wie = 'fremd') {
     const alt = links[stelle];
     if (wie === 'merkmal' && zufall.zahl() < 0.5) {
       merkmale[stelle] = GERICHTET.includes(alt) && zufall.zahl() < 0.5 ? { gespiegelt: true }
-        : zufall.zahl() < 0.5 ? { gedreht: 180 } : { klein: true };
+        : zufall.zahl() < 0.5 && !RUND.includes(alt) ? { gedreht: 180 } : { klein: true };
     } else if (wie === 'fremd') {
       rechts[stelle] = ersatz[i];
     } else {

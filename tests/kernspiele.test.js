@@ -443,3 +443,15 @@ test('buchstaben klein (reines Formen-Zuordnen) zählt nicht für den Lernstand,
     else assert.deepEqual(a.lernt, { art: 'buchstaben', ding: a.buchstabe });
   });
 });
+
+// Das große I und das kleine l sehen fast gleich aus.
+test('buchstaben gemischt: neben einem kleinen l liegt nie ein großes I', () => {
+  let mitL = 0;
+  fuerAlle(buchstaben, (a) => {
+    // Ist das i selbst gesucht, liegt sein großes I als Falle dabei: Dann sind I und l beide falsch, das ist harmlos.
+    if (a.art !== 'gemischt' || !a.auswahl.includes('l') || a.buchstabe === 'I') return;
+    mitL++;
+    assert.ok(!a.auswahl.includes('I'), a.auswahl.join(' '));
+  }, 3000);
+  assert.ok(mitL > 100);
+});
