@@ -865,3 +865,8 @@ svg.malblatt.fertig { box-shadow: inset 0 0 0 5px #57c785; }
 .knopf.malfarbe.gewaehlt { outline: 5px solid rgba(58, 46, 57, 0.75); outline-offset: 2px; transform: scale(1.08); }
 .knopf.malfertig { width: 84px; opacity: 0.45; }
 .knopf.malfertig.bereit { opacity: 1; animation: pochen 1.6s infinite; }
+/* Malen, Stufe 1 bis 3: das angefangene Bild, die Mittellinie und (als Hilfe) das Fehlende. */
+.malvorgabe .malstrich { stroke: #3a2e39; }
+.malmitte { fill: none; stroke: rgba(58, 46, 57, 0.35); stroke-width: 4; stroke-dasharray: 14 12; pointer-events: none; }
+.malfehlt .malstrich { stroke: #f2a100; stroke-dasharray: 4 18; opacity: 0; transition: opacity 0.3s; }
+.malfehlt.zeigen .malstrich { opacity: 0.9; }
