@@ -3,7 +3,7 @@
 // niemand muss die App dafür löschen und neu einrichten (dabei ginge Pauls Spielstand verloren).
 // Ohne Internet oder bei lahmem Netz antwortet der Zwischenspeicher.
 // Wer Dateien hinzufügt oder entfernt, zählt VERSION hoch und pflegt DATEIEN.
-const VERSION = 'lernspiele-12';
+const VERSION = 'lernspiele-13';
 const NETZ_WARTEN = 2500; // Millisekunden, dann antwortet der Zwischenspeicher
 const DATEIEN = [
   './',
@@ -43,6 +43,7 @@ const DATEIEN = [
   'js/spiele/farben.js',
   'js/spiele/formpuzzle.js',
   'js/spiele/labyrinth.js',
+  'js/spiele/malen.js',
   'js/spiele/memory.js',
   'js/spiele/messen.js',
   'js/spiele/nachfahren.js',

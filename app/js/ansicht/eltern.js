@@ -18,7 +18,7 @@ const SCHALTER = [
 const NAMEN = {
   buchstaben: 'Buchstaben kennen', anlaut: 'Anlaute hören', reime: 'Reime', silben: 'Silben klatschen',
   zahlsymbole: 'Zahlen kennen', zaehlen: 'Zählen und Rechnen', wuerfel: 'Würfelblick', zahlenreihe: 'Vorwärts und rückwärts zählen',
-  messen: 'Messen und Uhr', nachfahren: 'Nachfahren und Schreiben',
+  messen: 'Messen und Uhr', nachfahren: 'Nachfahren und Schreiben', malen: 'Selbst malen',
   passtnicht: 'Was passt nicht?', schatten: 'Schatten finden', reihe: 'Reihe fortsetzen', sudoku: 'Bilder-Sudoku',
   labyrinth: 'Labyrinth', wege: 'Verschlungene Wege', sortieren: 'Sortieren', paare: 'Was gehört zusammen?',
   reihenfolge: 'Reihenfolge', formpuzzle: 'Formen', farben: 'Farben mischen', memory: 'Memory', nachtippen: 'Nachtippen',

@@ -17,6 +17,7 @@ export function sammle(durchlaeufe = 6000) {
         const a = spiel.neueAufgabe(stufe, erzeugeZufall(saat * 7919 + stufe), stand.einstellungen, stand.lernstand);
         merke(a.ansage);
         merke(a.erklaerung);
+        merke(a.tipp);
         for (const w of a.warum ?? []) merke(w);
         for (const k of a.koerbe ?? []) merke(k.hier);
       }

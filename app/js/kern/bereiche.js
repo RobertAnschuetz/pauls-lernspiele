@@ -7,7 +7,7 @@ export const BEREICHE = [
   { id: 'sprache', kern: true, name: 'Sprache und Laute', symbol: '🗣️', spiele: ['buchstaben', 'anlaut', 'reime', 'silben'] },
   { id: 'zahlen', kern: true, name: 'Zahlen und Rechnen', symbol: '🔢', spiele: ['zahlsymbole', 'zaehlen', 'wuerfel', 'zahlenreihe', 'messen'] },
   { id: 'merken', name: 'Merken', symbol: '💭', spiele: ['memory', 'nachtippen'] },
-  { id: 'schreiben', kern: true, name: 'Schreiben', symbol: '✏️', spiele: ['nachfahren'] },
+  { id: 'schreiben', kern: true, name: 'Schreiben und Malen', symbol: '✏️', spiele: ['nachfahren', 'malen'] },
 ];
 
 export const ALLE_SPIEL_IDS = BEREICHE.flatMap(b => b.spiele);

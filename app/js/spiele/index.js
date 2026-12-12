@@ -10,6 +10,7 @@ import wuerfel from './wuerfel.js';
 import zahlenreihe from './zahlenreihe.js';
 import messen from './messen.js';
 import nachfahren from './nachfahren.js';
+import malen from './malen.js';
 import passtnicht from './passtnicht.js';
 import schatten from './schatten.js';
 import reihe from './reihe.js';
@@ -25,6 +26,6 @@ import memory from './memory.js';
 import nachtippen from './nachtippen.js';
 
 export const SPIELE = [
-  buchstaben, anlaut, reime, silben, zahlsymbole, zaehlen, wuerfel, zahlenreihe, messen, nachfahren,
+  buchstaben, anlaut, reime, silben, zahlsymbole, zaehlen, wuerfel, zahlenreihe, messen, nachfahren, malen,
   passtnicht, schatten, reihe, sudoku, labyrinth, wege, sortieren, paare, reihenfolge, formpuzzle, farben, memory, nachtippen,
 ];
